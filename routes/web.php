@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Controllers\Admin\MonitoringController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Pembeli\DashboardController as PembeliDashboardController;
 use App\Http\Controllers\Pembeli\OrderController as PembeliOrderController;
+use App\Http\Controllers\Pembeli\ProfileController as PembeliProfileController;
 use App\Http\Controllers\Pembeli\RatingController as PembeliRatingController;
+use App\Http\Controllers\Penjual\AccountController as PenjualAccountController;
 use App\Http\Controllers\Penjual\BoothController as PenjualBoothController;
 use App\Http\Controllers\Penjual\DashboardController as PenjualDashboardController;
 use App\Http\Controllers\Penjual\OfflineSaleController as PenjualOfflineSaleController;
@@ -20,6 +24,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/search', [HomeController::class, 'search'])->name('products.search');
+Route::get('/kategori/{slug}', [HomeController::class, 'searchByCategory'])->name('categories.show');
 Route::get('/booths', [HomeController::class, 'booths'])->name('booths.index');
 Route::get('/booths/{slug}', [HomeController::class, 'showBooth'])->name('booths.show');
 Route::get('/products/{slug}', [HomeController::class, 'showProduct'])->name('products.show');
@@ -37,6 +43,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+
+    // Lupa Password & Reset Password (Berlaku untuk Pembeli, Penjual, maupun Kepala Koperasi)
+    Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -75,6 +87,11 @@ Route::prefix('penjual')
         Route::get('/offline-sales', [PenjualOfflineSaleController::class, 'index'])->name('offline-sales.index');
         Route::post('/offline-sales', [PenjualOfflineSaleController::class, 'store'])->name('offline-sales.store');
         Route::delete('/offline-sales/{offlineSale}', [PenjualOfflineSaleController::class, 'destroy'])->name('offline-sales.destroy');
+
+        // User Control Akun Penjual (Pengaturan Email Login & Ubah Kata Sandi)
+        Route::get('/account', [PenjualAccountController::class, 'edit'])->name('account.edit');
+        Route::put('/account/email', [PenjualAccountController::class, 'updateEmail'])->name('account.email');
+        Route::put('/account/password', [PenjualAccountController::class, 'updatePassword'])->name('account.password');
     });
 
 /*
@@ -87,6 +104,11 @@ Route::prefix('pembeli')
     ->middleware(['auth', 'role:pembeli'])
     ->group(function () {
         Route::get('/dashboard', [PembeliDashboardController::class, 'index'])->name('dashboard');
+
+        // Profil Akun Pembeli & Ubah Kata Sandi
+        Route::get('/profile', [PembeliProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [PembeliProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [PembeliProfileController::class, 'updatePassword'])->name('profile.password');
 
         // Ringkasan Pemesanan (Checkout), Simpan Pesanan, & Riwayat Pesanan Saya
         Route::post('/orders/preview', [PembeliOrderController::class, 'preview'])->name('orders.preview');
@@ -116,4 +138,9 @@ Route::prefix('admin')
         // Pembuatan Akun Login Penjual & Outlet Baru oleh Kepala Koperasi UMKM
         Route::get('/sellers/create', [MonitoringController::class, 'createSeller'])->name('sellers.create');
         Route::post('/sellers', [MonitoringController::class, 'storeSeller'])->name('sellers.store');
+
+        // Pengaturan Profil & Keamanan Akun Kepala Koperasi UMKM (Admin)
+        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
     });

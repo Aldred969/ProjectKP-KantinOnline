@@ -20,7 +20,11 @@ class AuthController extends Controller
             return $this->redirectByRole(Auth::user());
         }
 
-        return view('auth.login');
+        $adminAccount = User::where('role', User::ROLE_ADMIN)->first();
+
+        return view('auth.login', [
+            'adminAccount' => $adminAccount,
+        ]);
     }
 
     /**

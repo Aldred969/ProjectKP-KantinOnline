@@ -11,7 +11,10 @@
             Pantau rekapitulasi omzet penjualan, jumlah transaksi, status pesanan, dan penilaian produk dari seluruh outlet UMKM secara terpusat.
         </p>
     </div>
-    <div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('admin.profile.edit') }}" class="btn btn-outline-secondary">
+            Profil Admin
+        </a>
         <a href="{{ route('admin.sellers.create') }}" class="btn btn-coop-primary">
             + Buat Akun Penjual & Outlet Baru
         </a>

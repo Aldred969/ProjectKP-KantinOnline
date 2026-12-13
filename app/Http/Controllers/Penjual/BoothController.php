@@ -110,6 +110,8 @@ class BoothController extends Controller
             }
         });
 
+        Auth::setUser(Auth::user()->fresh());
+
         return redirect()
             ->route('penjual.booth.edit')
             ->with('success', 'Profil booth, informasi rekening, dan QR Code pembayaran Anda berhasil diperbarui.');

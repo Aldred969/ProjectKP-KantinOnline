@@ -51,11 +51,16 @@
                     @enderror
                 </div>
 
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
-                    <label class="form-check-label small" for="remember">
-                        Ingat sesi masuk saya di perangkat ini
-                    </label>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
+                        <label class="form-check-label small" for="remember">
+                            Ingat sesi masuk saya di perangkat ini
+                        </label>
+                    </div>
+                    <a href="{{ route('password.request') }}" class="small fw-semibold text-decoration-none">
+                        Lupa kata sandi?
+                    </a>
                 </div>
 
                 <div class="d-grid gap-2">
@@ -79,9 +84,9 @@
 
     <div class="col-lg-6">
         <div class="card card-coop shadow-sm p-4">
-            <h2 class="h5 fw-bold mb-2">Daftar Akun Pengujian (Database Seeder)</h2>
+            <h2 class="h5 fw-bold mb-2">Akun Pengelola Koperasi (Database Seeder)</h2>
             <p class="small text-muted-coop mb-3">
-                Klik tombol <strong>Isi Otomatis</strong> pada salah satu baris di bawah ini untuk menguji akses login tiap peran pengguna (Kata sandi seluruh akun uji: <code class="code-order">password123</code>).
+                Klik tombol <strong>Isi Otomatis</strong> untuk masuk sebagai <strong>Kepala Koperasi UMKM</strong> (Kata sandi bawaan: <code class="code-order">password123</code>). Untuk akun <strong>Penjual</strong> dibuat melalui menu Kepala Koperasi, dan akun <strong>Pembeli</strong> dapat didaftarkan melalui halaman Registrasi.
             </p>
 
             <div class="table-responsive">
@@ -89,64 +94,27 @@
                     <thead>
                         <tr>
                             <th>Peran</th>
-                            <th>Nama & Outlet</th>
+                            <th>Nama & Kewenangan</th>
                             <th>Email</th>
                             <th class="text-end">Aksi Uji</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td><span class="badge bg-dark">Kepala Koperasi</span></td>
-                            <td class="small">
-                                <div class="fw-semibold">Drs. Bambang Suryono</div>
-                                <div class="text-muted-coop">Monitoring & Buat Akun Outlet</div>
-                            </td>
-                            <td class="small code-order">admin@koperasi.unsada.ac.id</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-primary quick-fill-btn" data-email="admin@koperasi.unsada.ac.id" data-pass="password123">
-                                    Isi Otomatis
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><span class="badge bg-success">Penjual 1</span></td>
-                            <td class="small">
-                                <div class="fw-semibold">Sari Rahmawati</div>
-                                <div class="text-muted-coop">Dapur Nusantara Bu Sari</div>
-                            </td>
-                            <td class="small code-order">penjual1@umkm.test</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-success quick-fill-btn" data-email="penjual1@umkm.test" data-pass="password123">
-                                    Isi Otomatis
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><span class="badge bg-success">Penjual 2</span></td>
-                            <td class="small">
-                                <div class="fw-semibold">Dimas Prasetyo</div>
-                                <div class="text-muted-coop">Kedai Seduh Kampus</div>
-                            </td>
-                            <td class="small code-order">penjual2@umkm.test</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-success quick-fill-btn" data-email="penjual2@umkm.test" data-pass="password123">
-                                    Isi Otomatis
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><span class="badge bg-primary">Pembeli 1</span></td>
-                            <td class="small">
-                                <div class="fw-semibold">Wira Buana Dikusuma</div>
-                                <div class="text-muted-coop">Mahasiswa FT UNSADA</div>
-                            </td>
-                            <td class="small code-order">pembeli1@mahasiswa.test</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-secondary quick-fill-btn" data-email="pembeli1@mahasiswa.test" data-pass="password123">
-                                    Isi Otomatis
-                                </button>
-                            </td>
-                        </tr>
+                        @if ($adminAccount)
+                            <tr>
+                                <td><span class="badge bg-dark">Kepala Koperasi</span></td>
+                                <td class="small">
+                                    <div class="fw-semibold">{{ $adminAccount->name }}</div>
+                                    <div class="text-muted-coop">Monitoring & Buat Akun Outlet</div>
+                                </td>
+                                <td class="small code-order">{{ $adminAccount->email }}</td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary quick-fill-btn" data-email="{{ $adminAccount->email }}" data-pass="password123">
+                                        Isi Otomatis
+                                    </button>
+                                </td>
+                            </tr>
+                        @endif
                     </tbody>
                 </table>
             </div>

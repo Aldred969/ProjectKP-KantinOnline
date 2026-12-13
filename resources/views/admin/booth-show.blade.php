@@ -10,7 +10,7 @@
         <p class="small text-muted-coop mb-0">
             Pemilik UMKM: <strong>{{ $booth->user->name ?? '-' }}</strong> ({{ $booth->user->email ?? '-' }}) •
             Lokasi: <strong>{{ $booth->location ?: 'Area Koperasi UNSADA' }}</strong> •
-            Kontak: <strong>{{ $booth->phone ?: '-' }}</strong>
+            Kontak: <strong>{{ $booth->phone ?: ($booth->user->phone ?? '-') }}</strong>
         </p>
     </div>
     <div class="d-flex gap-2">

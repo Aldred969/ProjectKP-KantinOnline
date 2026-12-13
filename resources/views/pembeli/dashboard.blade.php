@@ -7,13 +7,13 @@
     <div>
         <span class="badge bg-primary mb-1">Portal Akun Pembeli</span>
         <h1 class="h3 fw-bold mb-1">Halo, {{ $user->name }}</h1>
-        <p class="small text-muted-coop mb-0">
-            Email: {{ $user->email }} • Kontak: {{ $user->phone ?: '-' }} • Unit: {{ $user->address ?: '-' }}
-        </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('home') }}" class="btn btn-coop-primary">
             Jelajahi Produk & Pesan Menu
+        </a>
+        <a href="{{ route('pembeli.profile.edit') }}" class="btn btn-outline-primary">
+            Profil & Ubah Password
         </a>
         <a href="{{ route('booths.index') }}" class="btn btn-outline-secondary">
             Lihat Daftar Booth

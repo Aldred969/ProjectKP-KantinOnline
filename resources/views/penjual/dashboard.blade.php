@@ -24,6 +24,9 @@
         <a href="{{ route('penjual.booth.edit') }}" class="btn btn-outline-primary">
             Profil Booth
         </a>
+        <a href="{{ route('penjual.account.edit') }}" class="btn btn-outline-secondary">
+            Akun & Keamanan
+        </a>
         <a href="{{ route('penjual.products.create') }}" class="btn btn-coop-primary">
             + Tambah Produk
         </a>
