@@ -7,10 +7,10 @@
     <div class="col-lg-5">
         <div class="card card-coop shadow-sm p-4">
             <div class="mb-3">
-                <span class="badge bg-success mb-2">Verifikasi Token Reset</span>
+                <span class="badge bg-success mb-2">Verifikasi Token Reset (Khusus Pembeli)</span>
                 <h1 class="h4 fw-bold mb-1">Buat Kata Sandi Baru</h1>
                 <p class="small text-muted-coop mb-0">
-                    Masukkan kata sandi baru minimal 8 karakter untuk akun Anda. Setelah disimpan, tautan reset ini tidak dapat digunakan kembali.
+                    Masukkan kata sandi baru minimal 8 karakter untuk akun <strong>Pembeli</strong> Anda. Setelah disimpan, tautan reset ini tidak dapat digunakan kembali.
                 </p>
             </div>
 

@@ -197,10 +197,20 @@ class ProfileSyncAcrossPagesTest extends TestCase
             ->assertSee('Pembeli Baru Sinkron')
             ->assertSee('081399990002');
 
-        // Logout dan cek halaman /login langsung menampilkan nama & email terbaru Admin
+        // Logout, pastikan halaman /login tidak menampilkan bocoran akun seeder Admin, lalu login ulang pakai email baru Admin
         $this->actingAs($admin->fresh())->post(route('logout'))->assertRedirect(route('home'));
 
         $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('Akun Pengelola Koperasi (Database Seeder)')
+            ->assertDontSee('admin.baru@koperasi.unsada.ac.id');
+
+        $this->post(route('login.submit'), [
+            'email' => 'admin.baru@koperasi.unsada.ac.id',
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->get(route('admin.profile.edit'))
             ->assertOk()
             ->assertSee('Kepala Koperasi Baru')
             ->assertSee('admin.baru@koperasi.unsada.ac.id');

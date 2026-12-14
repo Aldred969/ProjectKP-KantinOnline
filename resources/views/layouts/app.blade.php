@@ -97,8 +97,8 @@
         }
 
         .brand-logo {
-            width: 42px;
-            height: 42px;
+            width: 38px;
+            height: 38px;
             object-fit: contain;
             flex-shrink: 0;
             filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
@@ -107,24 +107,26 @@
         .brand-title {
             color: #FFFFFF;
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 1rem;
             line-height: 1.2;
             display: block;
+            white-space: nowrap;
         }
 
         .brand-subtitle {
             color: #CBD5E1;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 400;
             line-height: 1.2;
             display: block;
+            white-space: nowrap;
         }
 
         .navbar-coop .nav-link {
             color: rgba(255, 255, 255, 0.9) !important;
             font-weight: 500;
-            font-size: 0.925rem;
-            padding: 0.5rem 0.85rem !important;
+            font-size: 0.875rem;
+            padding: 0.5rem 0.65rem !important;
             border-radius: 6px;
             min-height: 44px;
             display: inline-flex;
@@ -145,12 +147,38 @@
             box-shadow: inset 0 -2px 0 var(--coop-amber-bright);
         }
 
+        .navbar-account-panel {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            padding-top: 0.75rem;
+            margin-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
         .user-chip {
-            background-color: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 8px;
-            padding: 0.35rem 0.75rem;
+            padding: 0.3rem 0.65rem;
+            min-height: 44px;
             color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .user-chip-meta {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+            line-height: 1.15;
         }
 
         .user-avatar-initial {
@@ -168,12 +196,104 @@
         }
 
         .user-name-truncate {
-            max-width: 150px;
+            max-width: 180px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            display: inline-block;
-            vertical-align: middle;
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .user-role-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #FCD34D;
+            white-space: nowrap;
+            margin-top: 2px;
+        }
+
+        .btn-coop-logout {
+            background-color: #B91C1C;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-height: 44px;
+            padding: 0 0.9rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-coop-logout:hover,
+        .btn-coop-logout:focus {
+            background-color: #991B1B;
+            border-color: rgba(255, 255, 255, 0.28);
+            color: #FFFFFF;
+        }
+
+        .btn-coop-logout:active {
+            background-color: #7F1D1D;
+            border-color: rgba(255, 255, 255, 0.28);
+            color: #FFFFFF;
+        }
+
+        @media (max-width: 1199.98px) {
+            .user-chip {
+                flex: 1 1 auto;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .navbar-account-panel {
+                justify-content: flex-end;
+                padding-top: 0;
+                margin-top: 0;
+                margin-left: 0.5rem;
+                border-top: 0;
+            }
+        }
+
+        @media (min-width: 1200px) and (max-width: 1399.98px) {
+            .navbar-coop .nav-link {
+                font-size: 0.8125rem;
+                padding: 0.45rem 0.5rem !important;
+            }
+
+            .user-name-truncate {
+                max-width: 108px;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .brand-logo {
+                width: 42px;
+                height: 42px;
+            }
+
+            .brand-title {
+                font-size: 1.05rem;
+            }
+
+            .brand-subtitle {
+                font-size: 0.75rem;
+            }
+
+            .navbar-coop .nav-link {
+                font-size: 0.9rem;
+                padding: 0.5rem 0.75rem !important;
+            }
+
+            .user-name-truncate {
+                max-width: 144px;
+            }
         }
 
         .card-coop {
@@ -301,9 +421,9 @@
         </div>
 
         <!-- Baris Utama: Brand, Menu Navigasi, dan Profil Pengguna -->
-        <nav class="navbar navbar-expand-lg navbar-coop py-2" aria-label="Navigasi Utama">
+        <nav class="navbar navbar-expand-xl navbar-coop py-2" aria-label="Navigasi Utama">
             <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2 py-1 me-3" href="{{ auth()->check() && auth()->user()->isPenjual() ? route('penjual.dashboard') : route('home') }}">
+                <a class="navbar-brand d-flex align-items-center gap-2 py-1 me-2 me-xxl-3" href="{{ auth()->check() && auth()->user()->isPenjual() ? route('penjual.dashboard') : route('home') }}">
                     <img
                         src="{{ asset('images/logo-unsada.png') }}"
                         alt="Logo Universitas Darma Persada"
@@ -328,7 +448,7 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
-                    <ul class="navbar-nav me-auto my-2 my-lg-0 gap-1">
+                    <ul class="navbar-nav me-auto my-2 my-xl-0 gap-1 gap-xl-0 gap-xxl-1">
                         @if (! auth()->check() || ! auth()->user()->isPenjual())
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
@@ -416,32 +536,32 @@
                     </ul>
 
                     <!-- Panel Kanan: Aksi Login/Register atau Identitas Akun Aktif -->
-                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 border-top border-secondary border-opacity-25 border-lg-0">
+                    <div class="navbar-account-panel">
                         @guest
-                            <a href="{{ route('login') }}" class="btn btn-sm btn-outline-light fw-semibold px-3">
+                            <a href="{{ route('login') }}" class="btn btn-sm btn-outline-light fw-semibold px-3 text-nowrap">
                                 Masuk
                             </a>
-                            <a href="{{ route('register') }}" class="btn btn-sm btn-warning text-dark fw-bold px-3">
+                            <a href="{{ route('register') }}" class="btn btn-sm btn-warning text-dark fw-bold px-3 text-nowrap">
                                 Daftar Akun
                             </a>
                         @else
-                            <div class="user-chip d-flex align-items-center gap-2">
+                            <div class="user-chip">
                                 <span class="user-avatar-initial" aria-hidden="true">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                 </span>
-                                <div class="lh-sm">
-                                    <span class="small fw-semibold user-name-truncate" title="{{ auth()->user()->name }}">
+                                <div class="user-chip-meta">
+                                    <span class="user-name-truncate" title="{{ auth()->user()->name }}">
                                         {{ auth()->user()->name }}
                                     </span>
-                                    <span class="badge bg-warning text-dark ms-1 text-uppercase" style="font-size: 0.68rem;">
+                                    <span class="user-role-label">
                                         {{ auth()->user()->role === 'admin' ? 'Kepala Koperasi' : auth()->user()->role }}
                                     </span>
                                 </div>
                             </div>
 
-                            <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
+                            <form action="{{ route('logout') }}" method="POST" class="d-inline-flex m-0 flex-shrink-0">
                                 @csrf
-                                <button type="submit" class="btn btn-sm btn-danger fw-semibold px-3">
+                                <button type="submit" class="btn btn-coop-logout">
                                     Keluar
                                 </button>
                             </form>

@@ -24,7 +24,7 @@ class DashboardController extends Controller
         $recentOrders = $user->orders()
             ->with(['booth', 'details.product', 'ratings'])
             ->latest('ordered_at')
-            ->take(5)
+            ->take(12)
             ->get();
 
         return view('pembeli.dashboard', [

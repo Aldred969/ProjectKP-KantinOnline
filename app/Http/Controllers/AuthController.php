@@ -20,11 +20,7 @@ class AuthController extends Controller
             return $this->redirectByRole(Auth::user());
         }
 
-        $adminAccount = User::where('role', User::ROLE_ADMIN)->first();
-
-        return view('auth.login', [
-            'adminAccount' => $adminAccount,
-        ]);
+        return view('auth.login');
     }
 
     /**
@@ -123,7 +119,8 @@ class AuthController extends Controller
     }
 
     /**
-     * Mengarahkan pengguna ke halaman dashboard sesuai rolenya.
+     * Mengarahkan pengguna ke halaman tujuan utama sesuai rolenya.
+     * Pembeli diarahkan ke halaman Index (Beranda) agar dapat langsung melihat menu dan memesan.
      */
     protected function redirectByRole(User $user): RedirectResponse
     {
@@ -135,6 +132,6 @@ class AuthController extends Controller
             return redirect()->route('penjual.dashboard');
         }
 
-        return redirect()->route('pembeli.dashboard');
+        return redirect()->route('home');
     }
 }

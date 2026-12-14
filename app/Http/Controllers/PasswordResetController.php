@@ -22,7 +22,7 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * Memvalidasi email dan mengirim tautan reset kata sandi menggunakan Password Broker Laravel.
+     * Memvalidasi email (khusus akun Pembeli) dan mengirim tautan reset kata sandi menggunakan Password Broker Laravel.
      */
     public function sendResetLinkEmail(Request $request): RedirectResponse
     {
@@ -33,12 +33,29 @@ class PasswordResetController extends Controller
             'email.email' => 'Format alamat email tidak valid.',
         ]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        $email = trim((string) $request->input('email'));
+        $user = User::where('email', $email)->first();
+
+        if (! $user) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Alamat email tersebut tidak ditemukan pada data pengguna kami.']);
+        }
+
+        if (! $user->isPembeli()) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => 'Fitur Lupa Kata Sandi hanya tersedia untuk akun Pembeli. Untuk akun Penjual atau Kepala Koperasi, silakan hubungi Kepala Koperasi UMKM.',
+                ]);
+        }
+
+        $status = Password::sendResetLink(['email' => $user->email]);
 
         if ($status === Password::RESET_LINK_SENT) {
             return back()->with(
                 'success',
-                'Tautan pengaturan ulang kata sandi telah dikirim ke alamat email Anda. Silakan periksa kotak masuk email (atau tautan simulasi lokal di bawah ini).'
+                'Tautan pengaturan ulang kata sandi telah dikirim ke alamat email Pembeli Anda. Silakan periksa kotak masuk email (atau tautan simulasi lokal di bawah ini).'
             );
         }
 
@@ -50,22 +67,36 @@ class PasswordResetController extends Controller
 
         return back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => 'Alamat email tersebut tidak ditemukan pada data pengguna kami.']);
+            ->withErrors(['email' => 'Gagal mengirim tautan reset kata sandi. Silakan coba lagi.']);
     }
 
     /**
-     * Menampilkan formulir pembuatan kata sandi baru berdasarkan token reset.
+     * Menampilkan formulir pembuatan kata sandi baru berdasarkan token reset (khusus Pembeli).
      */
-    public function showResetForm(Request $request, string $token): View
+    public function showResetForm(Request $request, string $token): View|RedirectResponse
     {
+        $email = trim((string) $request->query('email', ''));
+
+        if ($email !== '') {
+            $user = User::where('email', $email)->first();
+
+            if ($user && ! $user->isPembeli()) {
+                return redirect()
+                    ->route('password.request')
+                    ->withErrors([
+                        'email' => 'Fitur Lupa Kata Sandi hanya tersedia untuk akun Pembeli.',
+                    ]);
+            }
+        }
+
         return view('auth.reset-password', [
             'token' => $token,
-            'email' => (string) $request->query('email', ''),
+            'email' => $email,
         ]);
     }
 
     /**
-     * Memproses pembaruan kata sandi baru setelah memverifikasi token reset.
+     * Memproses pembaruan kata sandi baru setelah memverifikasi role Pembeli dan token reset.
      */
     public function reset(Request $request): RedirectResponse
     {
@@ -82,8 +113,24 @@ class PasswordResetController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
+        $email = trim((string) $request->input('email'));
+        $user = User::where('email', $email)->first();
+
+        if ($user && ! $user->isPembeli()) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => 'Fitur Lupa Kata Sandi hanya tersedia untuk akun Pembeli. Perubahan kata sandi akun Penjual atau Kepala Koperasi tidak diizinkan melalui halaman ini.',
+                ]);
+        }
+
         $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
+            [
+                'email' => $email,
+                'password' => $request->input('password'),
+                'password_confirmation' => $request->input('password_confirmation'),
+                'token' => $request->input('token'),
+            ],
             function (User $user, string $password) {
                 $user->forceFill([
                     'password' => Hash::make($password),

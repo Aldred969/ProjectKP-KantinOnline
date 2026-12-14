@@ -8,11 +8,11 @@
         <div class="card card-coop shadow-sm p-4">
             <div class="mb-3">
                 <span class="badge bg-warning text-dark fw-semibold mb-2">
-                    Pemulihan Akses Akun
+                    Pemulihan Akses Akun Pembeli
                 </span>
                 <h1 class="h4 fw-bold mb-1">Lupa Kata Sandi</h1>
                 <p class="small text-muted-coop mb-0">
-                    Masukkan alamat email akun Anda (Pembeli, Penjual, atau Kepala Koperasi). Kami akan mengirimkan tautan aman untuk mengatur ulang kata sandi Anda.
+                    Fitur ini hanya tersedia untuk akun <strong>Pembeli</strong>. Masukkan alamat email akun Pembeli Anda untuk menerima tautan pengaturan ulang kata sandi.
                 </p>
             </div>
 
@@ -54,6 +54,10 @@
                     </button>
                 </div>
             </form>
+
+            <div class="p-2 rounded bg-body-tertiary border text-center small text-muted-coop mt-3">
+                Khusus akun <strong>Penjual / Outlet UMKM</strong> atau <strong>Kepala Koperasi</strong>, perubahan kata sandi hanya dapat dilakukan dari menu pengaturan akun setelah masuk atau melalui bantuan <strong>Kepala Koperasi UMKM</strong>.
+            </div>
 
             <hr class="my-4">
 
