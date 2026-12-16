@@ -104,7 +104,7 @@ class ProductController extends Controller
 
         return redirect()
             ->route('penjual.products.index')
-            ->with('success', 'Produk "'.$validated['name'].'" berhasil ditambahkan ke booth Anda.');
+            ->with('success', 'Produk "'.$validated['name'].'" berhasil ditambahkan ke warung Anda.');
     }
 
     /**
@@ -209,7 +209,7 @@ class ProductController extends Controller
 
             return redirect()
                 ->route('penjual.products.index')
-                ->with('success', 'Produk "'.$productName.'" berhasil dihapus dari daftar menu booth. Data riwayat pesanan pembeli tetap tersimpan dengan aman.');
+                ->with('success', 'Produk "'.$productName.'" berhasil dihapus dari daftar menu warung. Data riwayat pesanan pembeli tetap tersimpan dengan aman.');
         }
 
         $product->forceDelete();
@@ -220,12 +220,12 @@ class ProductController extends Controller
     }
 
     /**
-     * Memastikan produk benar-benar milik booth penjual yang sedang login.
+     * Memastikan produk benar-benar milik warung penjual yang sedang login.
      */
     protected function authorizeProductOwnership(Product $product, Booth $booth): void
     {
         if ((int) $product->booth_id !== (int) $booth->id) {
-            abort(403, 'Akses ditolak. Anda tidak memiliki hak untuk mengakses atau mengubah produk milik booth lain.');
+            abort(403, 'Akses ditolak. Anda tidak memiliki hak untuk mengakses atau mengubah produk milik warung lain.');
         }
     }
 
@@ -236,12 +236,12 @@ class ProductController extends Controller
         return Booth::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'name' => 'Booth '.$user->name,
-                'slug' => Str::slug('booth-'.$user->name.'-'.$user->id),
-                'description' => 'Booth UMKM kuliner anggota Koperasi Universitas Darma Persada.',
+                'name' => 'Warung '.$user->name,
+                'slug' => Str::slug('warung-'.$user->name.'-'.$user->id),
+                'description' => 'Warung UMKM kuliner anggota Koperasi Universitas Darma Persada.',
                 'location' => 'Area Koperasi Kampus UNSADA',
                 'phone' => $user->phone,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]
         );

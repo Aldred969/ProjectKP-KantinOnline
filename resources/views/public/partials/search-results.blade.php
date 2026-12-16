@@ -41,9 +41,9 @@
                             </div>
                         @endif
 
-                        <!-- Pita Informasi Booth & Stok di Bagian Bawah Foto -->
+                        <!-- Pita Informasi Warung & Stok di Bagian Bawah Foto -->
                         <div class="kantin-product-ribbon">
-                            <span class="text-truncate">{{ $product->booth->name ?? 'Booth UMKM' }}</span>
+                            <span class="text-truncate">{{ $product->booth->name ?? 'Warung UMKM' }}</span>
                             @if ($product->is_available && $product->stock > 0 && ($product->booth->is_open ?? false))
                                 <span class="ms-2 flex-shrink-0">Stok: {{ $product->stock }}</span>
                             @else

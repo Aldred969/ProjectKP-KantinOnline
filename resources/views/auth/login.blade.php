@@ -249,7 +249,7 @@
                         <ul class="login-role-feature-list" id="roleGuidePoints">
                             <li>
                                 <span class="login-role-check" aria-hidden="true">&#10003;</span>
-                                <span>Pesan makanan dan minuman dari booth UMKM tanpa antre lama.</span>
+                                <span>Pesan makanan dan minuman dari warung UMKM tanpa antre lama.</span>
                             </li>
                             <li>
                                 <span class="login-role-check" aria-hidden="true">&#10003;</span>
@@ -406,16 +406,16 @@
                 guideHeading: 'Masuk sebagai Pembeli',
                 guideSummary: 'Untuk mahasiswa, dosen, staf, dan pengunjung kantin kampus.',
                 guidePoints: [
-                    'Pesan makanan dan minuman dari booth UMKM tanpa antre lama.',
+                    'Pesan makanan dan minuman dari warung UMKM tanpa antre lama.',
                     'Pantau status pesanan secara langsung hingga siap diambil atau diantar.',
                     'Dapat mendaftar mandiri dan memakai fitur Lupa Kata Sandi.'
                 ]
             },
             penjual: {
                 guideHeading: 'Masuk sebagai Penjual / Outlet',
-                guideSummary: 'Khusus pelaku UMKM pengelola booth kuliner resmi di Koperasi UNSADA.',
+                guideSummary: 'Khusus pelaku UMKM pengelola warung kuliner resmi di Koperasi UNSADA.',
                 guidePoints: [
-                    'Kelola profil booth, katalog menu, stok harian, dan QRIS pembayaran.',
+                    'Kelola profil warung, katalog menu, stok harian, dan QRIS pembayaran.',
                     'Proses pesanan online secara berurutan (Pesanan, Diproses, Siap).',
                     'Akun dan pemulihan akses Penjual dikelola melalui Kepala Koperasi UMKM.'
                 ]
@@ -424,7 +424,7 @@
                 guideHeading: 'Masuk sebagai Kepala Koperasi',
                 guideSummary: 'Panel pengawasan operasional dan administrasi seluruh outlet UMKM kampus.',
                 guidePoints: [
-                    'Pantau ringkasan omzet online dan offline seluruh booth secara real-time.',
+                    'Pantau ringkasan omzet online dan offline seluruh warung secara real-time.',
                     'Tinjau performa produk serta riwayat transaksi tiap outlet UMKM.',
                     'Buat akun login untuk penjual atau outlet baru yang bergabung.'
                 ]

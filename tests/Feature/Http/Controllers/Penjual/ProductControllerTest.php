@@ -89,6 +89,8 @@ class ProductControllerTest extends TestCase
         $indexResponse->assertOk();
         $indexResponse->assertSee($expectedMediaUrl, false);
 
+        auth()->logout();
+
         $homeResponse = $this->get(route('home'));
         $homeResponse->assertOk();
         $homeResponse->assertSee($expectedMediaUrl, false);
@@ -199,7 +201,7 @@ class ProductControllerTest extends TestCase
         $deleteResponse->assertRedirect(route('penjual.products.index'));
         $deleteResponse->assertSessionHas(
             'success',
-            'Produk "Nasi Ayam Madu" berhasil dihapus dari daftar menu booth. Data riwayat pesanan pembeli tetap tersimpan dengan aman.'
+            'Produk "Nasi Ayam Madu" berhasil dihapus dari daftar menu warung. Data riwayat pesanan pembeli tetap tersimpan dengan aman.'
         );
         $this->assertSoftDeleted('products', ['id' => $product->id]);
         $this->assertModelExists($orderDetail);
@@ -349,7 +351,7 @@ class ProductControllerTest extends TestCase
 
         $boothForm = $this->actingAs($seller)->get(route('penjual.booth.edit'));
         $boothForm->assertOk();
-        $boothForm->assertSee('Pratinjau Foto / Logo Booth');
+        $boothForm->assertSee('Unggah Foto / Logo Warung');
 
         $adminReport = $this->actingAs($admin)->get(route('admin.booths.show', $booth));
         $adminReport->assertOk();

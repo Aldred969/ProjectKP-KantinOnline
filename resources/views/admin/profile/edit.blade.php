@@ -12,9 +12,6 @@
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('admin.sellers.create') }}" class="btn btn-outline-primary">
-            + Buat Akun Outlet
-        </a>
         <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">
             Kembali ke Monitoring
         </a>

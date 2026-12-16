@@ -18,7 +18,7 @@
 
             <div class="alert alert-warning border-0 small mb-4" role="note">
                 <strong>Informasi bagi Pelaku UMKM / Outlet Baru:</strong>
-                Pendaftaran akun <strong>Penjual (Outlet/Booth Online)</strong> tidak dilakukan melalui halaman ini, melainkan dibuatkan dan diberikan secara resmi oleh <strong>Kepala Koperasi UMKM</strong> saat pendaftaran outlet baru di Koperasi Kampus.
+                Pendaftaran akun <strong>Penjual (Outlet/Warung Online)</strong> tidak dilakukan melalui halaman ini, melainkan dibuatkan dan diberikan secara resmi oleh <strong>Kepala Koperasi UMKM</strong> saat pendaftaran outlet baru di Koperasi Kampus.
             </div>
 
             <form action="{{ route('register.submit') }}" method="POST" novalidate>

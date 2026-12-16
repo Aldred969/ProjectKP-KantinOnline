@@ -5,7 +5,7 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <span class="badge bg-secondary mb-1">Pesanan Masuk Booth {{ $booth->name }}</span>
+        <span class="badge bg-secondary mb-1">Pesanan Masuk Warung {{ $booth->name }}</span>
         <h1 class="h4 fw-bold mb-0 code-order">{{ $order->order_code }}</h1>
     </div>
     <a href="{{ route('penjual.orders.index') }}" class="btn btn-outline-secondary">
@@ -48,7 +48,7 @@
                         </tr>
                         <tr>
                             <td colspan="3" class="text-end small text-muted-coop">
-                                Biaya Pengantaran ({{ $order->isDelivery() ? 'Delivery / Diantarkan' : 'Ambil di Booth' }}):
+                                Biaya Pengantaran ({{ $order->isDelivery() ? 'Delivery / Diantarkan' : 'Ambil di Warung' }}):
                             </td>
                             <td class="text-end fw-semibold">
                                 Rp {{ number_format((float) $order->delivery_fee, 0, ',', '.') }}
@@ -105,7 +105,7 @@
             </div>
             <div class="small mb-2">
                 <div class="text-muted-coop">Metode Pembayaran</div>
-                <div class="fw-semibold">{{ $order->payment_method }}</div>
+                <div class="fw-semibold">{{ $order->paymentMethodLabel() }}</div>
             </div>
             <div class="small">
                 <div class="text-muted-coop">Catatan Pembeli</div>

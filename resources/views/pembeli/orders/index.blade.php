@@ -7,7 +7,7 @@
     <div>
         <h1 class="h4 fw-bold mb-1">Riwayat Pesanan Saya</h1>
         <p class="small text-muted-coop mb-0">
-            Pantau status pesanan Anda dari tahap <strong>Pesanan</strong>, <strong>Diproses</strong>, hingga <strong>Siap</strong> diambil di booth.
+            Pantau status pesanan Anda dari tahap <strong>Pesanan</strong>, <strong>Diproses</strong>, hingga <strong>Siap</strong> diambil di warung.
         </p>
     </div>
 
@@ -44,7 +44,7 @@
                 <thead>
                     <tr>
                         <th>Kode Pesanan</th>
-                        <th>Booth UMKM</th>
+                        <th>Warung UMKM</th>
                         <th>Tanggal</th>
                         <th>Rincian Produk</th>
                         <th>Total Harga</th>

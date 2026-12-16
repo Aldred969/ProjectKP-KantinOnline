@@ -1,30 +1,30 @@
 @extends('layouts.app')
 
-@section('title', 'Booth ' . $booth->name)
+@section('title', 'Warung ' . $booth->name)
 
 @section('content')
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb small mb-0">
         <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none">Beranda</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('booths.index') }}" class="text-decoration-none">Daftar Booth</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('booths.index') }}" class="text-decoration-none">Daftar Warung</a></li>
         <li class="breadcrumb-item active" aria-current="page">{{ $booth->name }}</li>
     </ol>
 </nav>
 
-<!-- Profil Booth & Identitas Penjual -->
+<!-- Profil Warung & Identitas Penjual -->
 <div class="card card-coop shadow-sm p-4 mb-4">
     <div class="row g-4 align-items-center">
         <div class="col-md-4">
             @if ($booth->photoUrl())
                 <img
                     src="{{ $booth->photoUrl() }}"
-                    alt="Logo atau Foto Booth {{ $booth->name }}"
+                    alt="Logo atau Foto Warung {{ $booth->name }}"
                     class="img-fluid rounded border w-100 object-fit-cover"
                     style="max-height: 230px;"
                 >
             @else
                 <div class="d-flex flex-column justify-content-center align-items-center bg-body-secondary text-muted-coop rounded border p-4" style="height: 210px;">
-                    <span class="small fw-semibold">[LOGO / FOTO BOOTH BELUM DIUNGGAH]</span>
+                    <span class="small fw-semibold">[LOGO / FOTO WARUNG BELUM DIUNGGAH]</span>
                     <span class="small mt-1">{{ $booth->name }}</span>
                 </div>
             @endif
@@ -33,9 +33,9 @@
         <div class="col-md-8">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                 @if ($booth->is_open)
-                    <span class="badge bg-success">Booth Sedang Buka</span>
+                    <span class="badge bg-success">Warung Sedang Buka</span>
                 @else
-                    <span class="badge bg-secondary">Booth Sedang Tutup</span>
+                    <span class="badge bg-secondary">Warung Sedang Tutup</span>
                 @endif
                 <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
                     {{ $booth->location ?: 'Area Koperasi UNSADA' }}
@@ -44,7 +44,7 @@
 
             <h1 class="h3 fw-bold mb-2">{{ $booth->name }}</h1>
             <p class="text-muted-coop mb-3">
-                {{ $booth->description ?: 'Penjual belum menambahkan deskripsi khusus untuk booth ini.' }}
+                {{ $booth->description ?: 'Penjual belum menambahkan deskripsi khusus untuk warung ini.' }}
             </p>
 
             <div class="row g-3 small p-3 rounded bg-body-tertiary border">
@@ -53,25 +53,25 @@
                     <div class="fw-semibold">{{ $booth->user->name ?? '-' }}</div>
                 </div>
                 <div class="col-sm-6">
-                    <div class="text-muted-coop">Kontak / WhatsApp Booth</div>
+                    <div class="text-muted-coop">Kontak / WhatsApp Warung</div>
                     <div class="fw-semibold">{{ $booth->phone ?: ($booth->user->phone ?? '-') }}</div>
                 </div>
                 <div class="col-12">
                     <div class="text-muted-coop">Informasi Pembayaran Manual yang Diterima</div>
-                    <div class="fw-semibold">{{ $booth->payment_info ?: 'Tunai saat pengambilan pesanan di Booth' }}</div>
+                    <div class="fw-semibold">{{ $booth->payment_info ?: 'Tunai saat pengambilan pesanan di Warung' }}</div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Daftar Produk Milik Booth Ini -->
+<!-- Daftar Produk Milik Warung Ini -->
 <section aria-labelledby="heading-booth-products">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
             <h2 id="heading-booth-products" class="h4 fw-bold mb-1">Menu Produk di {{ $booth->name }}</h2>
             <p class="small text-muted-coop mb-0">
-                Tersedia {{ $products->count() }} menu pada booth ini. Klik salah satu produk untuk melihat ulasan lengkap atau melakukan pemesanan.
+                Tersedia {{ $products->count() }} menu pada warung ini. Klik salah satu produk untuk melihat ulasan lengkap atau melakukan pemesanan.
             </p>
         </div>
     </div>
@@ -80,7 +80,7 @@
         <div class="card card-coop p-5 text-center">
             <h3 class="h6 fw-bold mb-1">Belum Ada Produk</h3>
             <p class="small text-muted-coop mb-0">
-                Penjual pada booth ini belum menambahkan produk ke katalog.
+                Penjual pada warung ini belum menambahkan produk ke katalog.
             </p>
         </div>
     @else

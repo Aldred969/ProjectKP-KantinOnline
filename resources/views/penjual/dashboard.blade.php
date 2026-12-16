@@ -9,7 +9,7 @@
         <h1 class="h3 fw-bold mb-1">{{ $booth->name }}</h1>
         <p class="small text-muted-coop mb-0">
             Lokasi: {{ $booth->location ?: 'Area Koperasi UNSADA' }} •
-            Status Booth:
+            Status Warung:
             @if ($booth->is_open)
                 <strong class="text-success">Sedang Buka</strong>
             @else
@@ -22,7 +22,7 @@
             + Catat Penjualan Offline
         </a>
         <a href="{{ route('penjual.booth.edit') }}" class="btn btn-outline-primary">
-            Profil Booth
+            Profil Warung
         </a>
         <a href="{{ route('penjual.account.edit') }}" class="btn btn-outline-secondary">
             Akun & Keamanan
@@ -33,11 +33,11 @@
     </div>
 </div>
 
-<!-- Ringkasan Statistik Operasional Booth (Online & Offline Dipisah Jelas) -->
+<!-- Ringkasan Statistik Operasional Warung (Online & Offline Dipisah Jelas) -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop shadow-sm p-3 h-100">
-            <div class="small text-muted-coop mb-1">Total Produk Milik Booth</div>
+            <div class="small text-muted-coop mb-1">Total Produk Milik Warung</div>
             <div class="h3 fw-bold mb-1">{{ $totalProducts }} Menu</div>
             <div class="small text-success fw-semibold">{{ $activeProducts }} menu aktif & tersedia</div>
         </div>
@@ -84,7 +84,7 @@
 
     @if ($recentOrders->isEmpty())
         <div class="p-4 rounded bg-body-tertiary border text-center">
-            <p class="mb-0 text-muted-coop">Belum ada pesanan online yang masuk ke booth Anda.</p>
+            <p class="mb-0 text-muted-coop">Belum ada pesanan online yang masuk ke warung Anda.</p>
         </div>
     @else
         <div class="table-responsive">
@@ -145,7 +145,7 @@
         <div>
             <h2 class="h5 fw-bold mb-1">Catatan Penjualan Offline Terbaru (Manual)</h2>
             <p class="small text-muted-coop mb-0">
-                Catatan transaksi pembelian langsung di booth yang Anda input secara manual (terpisah dari pesanan web).
+                Catatan transaksi pembelian langsung di warung yang Anda input secara manual (terpisah dari pesanan web).
             </p>
         </div>
         <a href="{{ route('penjual.offline-sales.index') }}" class="btn btn-sm btn-coop-amber">
@@ -155,7 +155,7 @@
 
     @if ($recentOfflineSales->isEmpty())
         <div class="p-4 rounded bg-body-tertiary border text-center">
-            <p class="small text-muted-coop mb-2">Belum ada catatan penjualan offline pada booth Anda.</p>
+            <p class="small text-muted-coop mb-2">Belum ada catatan penjualan offline pada warung Anda.</p>
             <a href="{{ route('penjual.offline-sales.index') }}" class="btn btn-sm btn-outline-primary">
                 Catat Penjualan Offline Pertama
             </a>
@@ -187,7 +187,7 @@
                             <td class="text-center fw-bold">{{ $sale->quantity }} porsi</td>
                             <td>
                                 <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">
-                                    {{ $sale->payment_method }}
+                                    {{ $sale->paymentMethodLabel() }}
                                 </span>
                             </td>
                             <td class="text-end fw-bold text-primary-emphasis">

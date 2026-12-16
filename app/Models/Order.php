@@ -10,11 +10,15 @@ use Illuminate\Support\Facades\Storage;
 class Order extends Model
 {
     public const STATUS_PESANAN = 'pesanan';
+
     public const STATUS_DIPROSES = 'diproses';
+
     public const STATUS_SIAP = 'siap';
 
     public const PAYMENT_TUNAI = 'Tunai di Booth';
+
     public const PAYMENT_TRANSFER = 'Transfer Manual';
+
     public const PAYMENT_DELIVERY = 'Delivery / Diantarkan';
 
     public const DELIVERY_FEE = 1500.0;
@@ -48,6 +52,19 @@ class Order extends Model
             self::PAYMENT_TRANSFER,
             self::PAYMENT_DELIVERY,
         ];
+    }
+
+    public static function formatPaymentMethod(?string $method): string
+    {
+        return match ($method) {
+            self::PAYMENT_TUNAI => 'Tunai di Warung',
+            default => (string) ($method ?? '-'),
+        };
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return self::formatPaymentMethod($this->payment_method);
     }
 
     public static function resolveDeliveryFee(string $paymentMethod): float

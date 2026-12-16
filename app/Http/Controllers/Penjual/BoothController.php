@@ -45,15 +45,15 @@ class BoothController extends Controller
             'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_qris' => ['nullable', 'boolean'],
         ], [
-            'name.required' => 'Nama booth wajib diisi.',
-            'description.required' => 'Deskripsi singkat booth wajib diisi.',
-            'location.required' => 'Lokasi atau nomor blok booth wajib diisi.',
-            'phone.required' => 'Nomor kontak booth wajib diisi.',
+            'name.required' => 'Nama warung wajib diisi.',
+            'description.required' => 'Deskripsi singkat warung wajib diisi.',
+            'location.required' => 'Lokasi atau nomor blok warung wajib diisi.',
+            'phone.required' => 'Nomor kontak warung wajib diisi.',
             'bank_account.max' => 'Nomor rekening pembayaran maksimal 180 karakter.',
             'payment_info.required' => 'Informasi metode pembayaran manual wajib diisi.',
-            'photo.image' => 'File foto booth yang diunggah harus berupa gambar.',
-            'photo.mimes' => 'Format foto booth harus JPG, JPEG, PNG, atau WEBP.',
-            'photo.max' => 'Ukuran file foto booth maksimal 2 MB (2048 KB).',
+            'photo.image' => 'File foto warung yang diunggah harus berupa gambar.',
+            'photo.mimes' => 'Format foto warung harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran file foto warung maksimal 2 MB (2048 KB).',
             'qris_image.image' => 'File QR Code pembayaran harus berupa gambar.',
             'qris_image.mimes' => 'Format gambar QR Code harus JPG, JPEG, PNG, atau WEBP.',
             'qris_image.max' => 'Ukuran gambar QR Code maksimal 2 MB (2048 KB).',
@@ -64,7 +64,7 @@ class BoothController extends Controller
             $slug = $baseSlug;
             $counter = 1;
             while (Booth::where('slug', $slug)->where('id', '!=', $booth->id)->exists()) {
-                $slug = $baseSlug . '-' . $counter++;
+                $slug = $baseSlug.'-'.$counter++;
             }
             $booth->slug = $slug;
         }
@@ -114,11 +114,11 @@ class BoothController extends Controller
 
         return redirect()
             ->route('penjual.booth.edit')
-            ->with('success', 'Profil booth, informasi rekening, dan QR Code pembayaran Anda berhasil diperbarui.');
+            ->with('success', 'Profil warung, informasi rekening, dan QR Code pembayaran Anda berhasil diperbarui.');
     }
 
     /**
-     * Mengambil booth milik penjual yang sedang login.
+     * Mengambil warung milik penjual yang sedang login.
      */
     protected function getOwnedBooth(): Booth
     {
@@ -127,12 +127,12 @@ class BoothController extends Controller
         return Booth::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'name' => 'Booth ' . $user->name,
-                'slug' => Str::slug('booth-' . $user->name . '-' . $user->id),
-                'description' => 'Booth UMKM kuliner anggota Koperasi Universitas Darma Persada.',
+                'name' => 'Warung '.$user->name,
+                'slug' => Str::slug('warung-'.$user->name.'-'.$user->id),
+                'description' => 'Warung UMKM kuliner anggota Koperasi Universitas Darma Persada.',
                 'location' => 'Area Koperasi Kampus UNSADA',
                 'phone' => $user->phone,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]
         );

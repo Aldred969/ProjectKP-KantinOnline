@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OfflineSale extends Model
 {
     public const PAYMENT_TUNAI = 'Tunai';
+
     public const PAYMENT_QRIS = 'QRIS di Booth';
+
     public const PAYMENT_TRANSFER = 'Transfer';
 
     protected $fillable = [
@@ -44,6 +46,19 @@ class OfflineSale extends Model
             self::PAYMENT_QRIS,
             self::PAYMENT_TRANSFER,
         ];
+    }
+
+    public static function formatPaymentMethod(?string $method): string
+    {
+        return match ($method) {
+            self::PAYMENT_QRIS => 'QRIS di Warung',
+            default => (string) ($method ?? '-'),
+        };
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return self::formatPaymentMethod($this->payment_method);
     }
 
     public function booth(): BelongsTo

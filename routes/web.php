@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\BoothController as AdminBoothController;
 use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
@@ -134,6 +136,15 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/dashboard', [MonitoringController::class, 'index'])->name('dashboard');
         Route::get('/booths/{booth}', [MonitoringController::class, 'showBooth'])->name('booths.show');
+
+        // Pengaturan / Edit Profil Warung oleh Kepala Koperasi UMKM (Admin)
+        Route::get('/booths/{booth}/edit', [AdminBoothController::class, 'edit'])->name('booths.edit');
+        Route::put('/booths/{booth}', [AdminBoothController::class, 'update'])->name('booths.update');
+
+        // Manajemen & Pembuatan Akun Pengguna (Pembeli, Penjual, Admin) oleh Kepala Koperasi UMKM
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
 
         // Pembuatan Akun Login Penjual & Outlet Baru oleh Kepala Koperasi UMKM
         Route::get('/sellers/create', [MonitoringController::class, 'createSeller'])->name('sellers.create');

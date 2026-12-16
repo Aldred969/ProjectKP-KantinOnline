@@ -6,17 +6,20 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
         <span class="badge bg-warning text-dark fw-semibold mb-1">Portal Kepala Koperasi UMKM (Admin)</span>
-        <h1 class="h3 fw-bold mb-1">Monitoring Penjualan Outlet & Booth UMKM</h1>
+        <h1 class="h3 fw-bold mb-1">Monitoring Penjualan Outlet & Warung UMKM</h1>
         <p class="small text-muted-coop mb-0">
             Pantau rekapitulasi omzet penjualan, jumlah transaksi, status pesanan, dan penilaian produk dari seluruh outlet UMKM secara terpusat.
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-primary">
+            Kelola User
+        </a>
         <a href="{{ route('admin.profile.edit') }}" class="btn btn-outline-secondary">
             Profil Admin
         </a>
-        <a href="{{ route('admin.sellers.create') }}" class="btn btn-coop-primary">
-            + Buat Akun Penjual & Outlet Baru
+        <a href="{{ route('admin.users.create') }}" class="btn btn-coop-primary">
+            + Buat Akun User
         </a>
     </div>
 </div>
@@ -25,7 +28,7 @@
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop shadow-sm p-3 h-100">
-            <div class="small text-muted-coop mb-1">Total Outlet / Booth UMKM</div>
+            <div class="small text-muted-coop mb-1">Total Outlet / Warung UMKM</div>
             <div class="h3 fw-bold mb-1">{{ $totalBooths }} Outlet</div>
             <div class="small text-success fw-semibold">{{ $openBooths }} outlet buka • {{ $totalProducts }} total produk</div>
         </div>
@@ -33,7 +36,7 @@
 
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop shadow-sm p-3 h-100">
-            <div class="small text-muted-coop mb-1">Total Transaksi Seluruh Booth</div>
+            <div class="small text-muted-coop mb-1">Total Transaksi Seluruh Warung</div>
             <div class="h3 fw-bold mb-1">{{ $totalOrders }} Pesanan</div>
             <div class="small text-muted-coop">
                 {{ $countPesanan }} Pesanan • {{ $countDiproses }} Diproses • {{ $countSiap }} Siap
@@ -51,32 +54,32 @@
 
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop shadow-sm p-3 h-100">
-            <div class="small text-muted-coop mb-1">Penjualan Offline (Manual Booth)</div>
+            <div class="small text-muted-coop mb-1">Penjualan Offline (Manual Warung)</div>
             <div class="h4 fw-bold text-primary-emphasis mb-1">Rp {{ number_format($totalOfflineOmzet, 0, ',', '.') }}</div>
             <div class="small text-muted-coop">{{ $totalOfflineCount }} catatan penjualan langsung</div>
         </div>
     </div>
 </div>
 
-<!-- Tabel Rekapitulasi Penjualan Tiap Outlet / Booth -->
+<!-- Tabel Rekapitulasi Penjualan Tiap Outlet / Warung -->
 <div class="card card-coop shadow-sm p-4 mb-4">
     <div class="mb-3">
-        <h2 class="h5 fw-bold mb-1">Rekapitulasi Penjualan per Outlet / Booth UMKM</h2>
+        <h2 class="h5 fw-bold mb-1">Rekapitulasi Penjualan per Outlet / Warung UMKM</h2>
         <p class="small text-muted-coop mb-0">
-            Perbandingan kinerja transaksi, status pesanan, rata-rata rating pembeli, dan total penjualan masing-masing booth.
+            Perbandingan kinerja transaksi, status pesanan, rata-rata rating pembeli, dan total penjualan masing-masing warung.
         </p>
     </div>
 
     @if ($boothsReport->isEmpty())
         <div class="p-4 rounded bg-body-tertiary border text-center">
-            <p class="mb-0 text-muted-coop">Belum ada outlet/booth yang terdaftar di dalam sistem.</p>
+            <p class="mb-0 text-muted-coop">Belum ada outlet/warung yang terdaftar di dalam sistem.</p>
         </div>
     @else
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Nama Booth & Lokasi</th>
+                        <th>Nama Warung & Lokasi</th>
                         <th>Penjual UMKM</th>
                         <th class="text-center">Status</th>
                         <th class="text-center">Menu</th>
@@ -84,7 +87,7 @@
                         <th>Rating Outlet</th>
                         <th class="text-end">Penjualan Online</th>
                         <th class="text-end">Penjualan Offline</th>
-                        <th class="text-end">Detail</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -138,9 +141,14 @@
                                 </div>
                             </td>
                             <td class="text-end">
-                                <a href="{{ route('admin.booths.show', $booth) }}" class="btn btn-sm btn-coop-primary">
-                                    Rincian Outlet
-                                </a>
+                                <div class="d-inline-flex gap-2">
+                                    <a href="{{ route('admin.booths.edit', $booth) }}" class="btn btn-sm btn-outline-primary">
+                                        Edit Warung
+                                    </a>
+                                    <a href="{{ route('admin.booths.show', $booth) }}" class="btn btn-sm btn-coop-primary">
+                                        Rincian
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -156,16 +164,16 @@
         <div class="col-lg-5">
             <h2 class="h5 fw-bold mb-1">Daftar Transaksi Pesanan Seluruh Outlet</h2>
             <p class="small text-muted-coop mb-0">
-                Saring transaksi berdasarkan outlet booth atau status pengerjaan pesanan.
+                Saring transaksi berdasarkan outlet warung atau status pengerjaan pesanan.
             </p>
         </div>
 
         <div class="col-lg-7">
             <form action="{{ route('admin.dashboard') }}" method="GET" class="row g-2 justify-content-lg-end">
                 <div class="col-sm-5">
-                    <label for="booth_id" class="visually-hidden">Pilih Outlet Booth</label>
+                    <label for="booth_id" class="visually-hidden">Pilih Outlet Warung</label>
                     <select id="booth_id" name="booth_id" class="form-select form-select-sm">
-                        <option value="0">Semua Outlet Booth</option>
+                        <option value="0">Semua Outlet Warung</option>
                         @foreach ($boothsReport as $b)
                             <option value="{{ $b->id }}" {{ $selectedBoothId === $b->id ? 'selected' : '' }}>
                                 {{ $b->name }}
@@ -204,7 +212,7 @@
                 <thead>
                     <tr>
                         <th>Kode Pesanan</th>
-                        <th>Outlet / Booth</th>
+                        <th>Outlet / Warung</th>
                         <th>Pembeli</th>
                         <th>Waktu</th>
                         <th>Rincian Item</th>

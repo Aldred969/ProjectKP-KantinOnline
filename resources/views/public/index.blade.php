@@ -538,7 +538,7 @@
 
                     <div class="row g-2 align-items-center">
                         <div class="col-12 col-md-5">
-                            <label for="q" class="visually-hidden">Cari menu makanan, minuman, atau booth</label>
+                            <label for="q" class="visually-hidden">Cari menu makanan, minuman, atau warung</label>
                             <div class="kantin-search-input-wrap">
                                 <span class="kantin-search-input-icon" aria-hidden="true">
                                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -552,7 +552,7 @@
                                     name="q"
                                     value="{{ $search }}"
                                     class="form-control"
-                                    placeholder="Cari menu atau nama booth kantin..."
+                                    placeholder="Cari menu atau nama warung kantin..."
                                 >
                             </div>
                         </div>
@@ -568,9 +568,9 @@
                         </div>
 
                         <div class="col-6 col-md-3">
-                            <label for="booth" class="visually-hidden">Pilih Booth Kantin</label>
+                            <label for="booth" class="visually-hidden">Pilih Warung Kantin</label>
                             <select id="booth" name="booth" class="form-select">
-                                <option value="">Semua Booth ({{ $booths->count() }})</option>
+                                <option value="">Semua Warung ({{ $booths->count() }})</option>
                                 @foreach ($booths as $b)
                                     <option value="{{ $b->slug }}" {{ $selectedBooth === $b->slug ? 'selected' : '' }}>
                                         {{ $b->name }}
@@ -616,7 +616,7 @@
                         @endif
                         @if ($selectedBooth !== '')
                             <span class="badge bg-dark">
-                                Booth: {{ optional($booths->firstWhere('slug', $selectedBooth))->name ?? $selectedBooth }}
+                                Warung: {{ optional($booths->firstWhere('slug', $selectedBooth))->name ?? $selectedBooth }}
                             </span>
                         @endif
                         <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary kantin-hero-reset-btn py-0 px-2" style="min-height: 30px;">
@@ -892,7 +892,7 @@
                                         @endif
 
                                         <div class="kantin-card-media-ribbon">
-                                            <span class="text-truncate">{{ $product->booth->name ?? 'Booth UMKM' }}</span>
+                                            <span class="text-truncate">{{ $product->booth->name ?? 'Warung UMKM' }}</span>
                                             @if ($isProductOrderable)
                                                 <span class="d-inline-flex align-items-center gap-1 flex-shrink-0 tabular-nums">
                                                     <span class="kantin-status-dot is-open" aria-hidden="true"></span>
@@ -952,10 +952,10 @@
                                                 data-bs-target="#quickViewProductModal"
                                                 data-name="{{ $product->name }}"
                                                 data-category="{{ $shelfCat->name }}"
-                                                data-booth="{{ $product->booth->name ?? 'Booth UMKM' }}"
+                                                data-booth="{{ $product->booth->name ?? 'Warung UMKM' }}"
                                                 data-booth-location="{{ $product->booth->location ?: 'Area Koperasi UNSADA' }}"
                                                 data-price="Rp {{ number_format((float) $product->price, 0, ',', '.') }}"
-                                                data-stock="{{ $isProductOrderable ? 'Tersedia (' . $product->stock . ' porsi)' : 'Stok Habis / Booth Tutup' }}"
+                                                data-stock="{{ $isProductOrderable ? 'Tersedia (' . $product->stock . ' porsi)' : 'Stok Habis / Warung Tutup' }}"
                                                 data-rating="{{ $ratingText }}"
                                                 data-description="{{ $product->description }}"
                                                 data-photo="{{ $product->photoUrl() ?? '' }}"
@@ -1030,7 +1030,7 @@
                         <div class="row g-2 mb-3 small">
                             <div class="col-6">
                                 <div class="kantin-qv-meta-box h-100">
-                                    <div class="text-muted-coop" style="font-size: 0.72rem;">Booth Penjual</div>
+                                    <div class="text-muted-coop" style="font-size: 0.72rem;">Warung Penjual</div>
                                     <div class="fw-bold text-truncate" id="qvBooth">-</div>
                                 </div>
                             </div>
@@ -1071,21 +1071,21 @@
     </div>
 </div>
 
-<!-- Bagian 4: Daftar Ringkas Booth UMKM -->
+<!-- Bagian 4: Daftar Ringkas Warung UMKM -->
 <section aria-labelledby="heading-booths">
     <div class="kantin-section-header">
         <div class="kantin-section-title-group">
             <span class="kantin-section-accent" aria-hidden="true"></span>
             <div>
                 <div class="kantin-section-eyebrow">Mitra Outlet Kampus</div>
-                <h2 id="heading-booths" class="kantin-section-title">Daftar Booth Penjual UMKM</h2>
+                <h2 id="heading-booths" class="kantin-section-title">Daftar Warung Penjual UMKM</h2>
                 <p class="small text-muted-coop mb-0 mt-1">
-                    Pilih booth untuk melihat profil penjual, lokasi blok koperasi, dan seluruh menu yang dijual pada outlet tersebut.
+                    Pilih warung untuk melihat profil penjual, lokasi blok koperasi, dan seluruh menu yang dijual pada outlet tersebut.
                 </p>
             </div>
         </div>
         <a href="{{ route('booths.index') }}" class="btn btn-sm btn-outline-primary px-3 kantin-section-link">
-            Buka Halaman Seluruh Booth
+            Buka Halaman Seluruh Warung
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"/>
             </svg>
@@ -1094,7 +1094,7 @@
 
     @if ($booths->isEmpty())
         <div class="card card-coop p-4 text-center">
-            <p class="mb-0 text-muted-coop small">Belum ada booth UMKM yang terdaftar.</p>
+            <p class="mb-0 text-muted-coop small">Belum ada warung UMKM yang terdaftar.</p>
         </div>
     @else
         <div class="row g-3">
@@ -1105,7 +1105,7 @@
                             @if ($boothItem->photoUrl())
                                 <img
                                     src="{{ $boothItem->photoUrl() }}"
-                                    alt="Foto Booth {{ $boothItem->name }}"
+                                    alt="Foto Warung {{ $boothItem->name }}"
                                 >
                             @else
                                 <div class="kantin-media-fallback">
@@ -1114,7 +1114,7 @@
                                         <path d="M3 9v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/>
                                         <path d="M9 20v-6h6v6"/>
                                     </svg>
-                                    <span class="small fw-medium">Foto booth belum tersedia</span>
+                                    <span class="small fw-medium">Foto warung belum tersedia</span>
                                 </div>
                             @endif
 
@@ -1161,7 +1161,7 @@
                             </div>
 
                             <a href="{{ route('booths.show', $boothItem->slug) }}" class="btn btn-sm btn-outline-primary w-100 justify-content-center gap-1">
-                                Kunjungi Booth {{ $boothItem->name }}
+                                Kunjungi Warung {{ $boothItem->name }}
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <polyline points="9 18 15 12 9 6"/>
                                 </svg>
@@ -1244,7 +1244,7 @@
 
                 var name = trigger.getAttribute('data-name') || 'Produk UMKM';
                 var category = trigger.getAttribute('data-category') || 'Kategori';
-                var booth = trigger.getAttribute('data-booth') || 'Booth UMKM';
+                var booth = trigger.getAttribute('data-booth') || 'Warung UMKM';
                 var boothLocation = trigger.getAttribute('data-booth-location') || 'Area Koperasi UNSADA';
                 var price = trigger.getAttribute('data-price') || 'Rp 0';
                 var stock = trigger.getAttribute('data-stock') || '-';

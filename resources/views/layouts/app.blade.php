@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Booth Online UMKM') | Koperasi UMKM UNSADA</title>
+    <title>@yield('title', 'Warung Online UMKM') | Koperasi UMKM UNSADA</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-unsada.png') }}">
     <script>
         (function () {
@@ -462,7 +462,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('booths.*') ? 'active' : '' }}" href="{{ route('booths.index') }}">
-                                    Daftar Booth
+                                    Daftar Warung
                                 </a>
                             </li>
                         @endif
@@ -475,8 +475,8 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link {{ request()->routeIs('admin.sellers.*') ? 'active' : '' }}" href="{{ route('admin.sellers.create') }}">
-                                        + Buat Akun Outlet
+                                    <a class="nav-link {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.sellers.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
+                                        Kelola User
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -492,7 +492,7 @@
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('penjual.booth.*') ? 'active' : '' }}" href="{{ route('penjual.booth.edit') }}">
-                                        Profil Booth
+                                        Profil Warung
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -603,7 +603,7 @@
                     @if (! auth()->check() || ! auth()->user()->isPenjual())
                         <a href="{{ route('home') }}" class="text-decoration-none text-muted-coop me-3">Beranda</a>
                         <a href="{{ route('products.search') }}" class="text-decoration-none text-muted-coop me-3">Cari Menu</a>
-                        <a href="{{ route('booths.index') }}" class="text-decoration-none text-muted-coop">Daftar Booth</a>
+                        <a href="{{ route('booths.index') }}" class="text-decoration-none text-muted-coop">Daftar Warung</a>
                     @else
                         <span>Portal Pengelolaan Outlet UMKM UNSADA</span>
                     @endif

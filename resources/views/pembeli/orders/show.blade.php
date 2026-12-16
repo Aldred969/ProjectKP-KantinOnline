@@ -84,7 +84,7 @@
                         </tr>
                         <tr>
                             <td colspan="3" class="text-end small text-muted-coop">
-                                Biaya Pengantaran ({{ $order->isDelivery() ? 'Delivery / Diantarkan' : 'Ambil di Booth' }}):
+                                Biaya Pengantaran ({{ $order->isDelivery() ? 'Delivery / Diantarkan' : 'Ambil di Warung' }}):
                             </td>
                             <td class="text-end fw-semibold">
                                 Rp {{ number_format((float) $order->delivery_fee, 0, ',', '.') }}
@@ -179,12 +179,12 @@
         </div>
     </div>
 
-    <!-- Kolom Kanan: Informasi Booth & Pembayaran Manual -->
+    <!-- Kolom Kanan: Informasi Warung & Pembayaran Manual -->
     <div class="col-lg-4">
         <div class="card card-coop shadow-sm p-4">
-            <h2 class="h6 fw-bold mb-3">Informasi Booth & Pengambilan</h2>
+            <h2 class="h6 fw-bold mb-3">Informasi Warung & Pengambilan</h2>
             <div class="small mb-2">
-                <div class="text-muted-coop">Nama Booth UMKM</div>
+                <div class="text-muted-coop">Nama Warung UMKM</div>
                 <div class="fw-bold">{{ $order->booth->name ?? '-' }}</div>
             </div>
             <div class="small mb-2">
@@ -201,17 +201,17 @@
             </div>
             <div class="small mb-2">
                 <div class="text-muted-coop">Metode Pembayaran yang Dipilih</div>
-                <div class="fw-semibold">{{ $order->payment_method }}</div>
+                <div class="fw-semibold">{{ $order->paymentMethodLabel() }}</div>
             </div>
             @if ($order->booth->bank_account)
                 <div class="small mb-2">
-                    <div class="text-muted-coop">Nomor Rekening Booth</div>
+                    <div class="text-muted-coop">Nomor Rekening Warung</div>
                     <div class="fw-bold code-order">{{ $order->booth->bank_account }}</div>
                 </div>
             @endif
             <div class="small mb-2">
-                <div class="text-muted-coop">Instruksi Pembayaran Booth</div>
-                <div class="fw-semibold">{{ $order->booth->payment_info ?: 'Bayar tunai saat mengambil pesanan di booth.' }}</div>
+                <div class="text-muted-coop">Instruksi Pembayaran Warung</div>
+                <div class="fw-semibold">{{ $order->booth->payment_info ?: 'Bayar tunai saat mengambil pesanan di warung.' }}</div>
             </div>
             <div class="small mb-3">
                 <div class="text-muted-coop">Catatan Pesanan Anda</div>

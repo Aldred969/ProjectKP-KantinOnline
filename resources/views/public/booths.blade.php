@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Booth UMKM')
+@section('title', 'Daftar Warung UMKM')
 
 @section('content')
 <div class="card card-coop shadow-sm p-4 mb-4">
     <div class="row g-3 align-items-center justify-content-between">
         <div class="col-md-7">
-            <h1 class="h4 fw-bold mb-1">Direktori Booth Online UMKM</h1>
+            <h1 class="h4 fw-bold mb-1">Direktori Warung Online UMKM</h1>
             <p class="small text-muted-coop mb-0">
                 Daftar seluruh outlet penjual makanan dan minuman yang berada di bawah koordinasi Koperasi UMKM Universitas Darma Persada.
             </p>
@@ -18,8 +18,8 @@
                     name="q"
                     value="{{ $search }}"
                     class="form-control"
-                    placeholder="Cari nama booth atau lokasi blok..."
-                    aria-label="Cari nama booth atau lokasi blok"
+                    placeholder="Cari nama warung atau lokasi blok..."
+                    aria-label="Cari nama warung atau lokasi blok"
                 >
                 <button type="submit" class="btn btn-coop-primary px-3">Cari</button>
                 @if ($search !== '')
@@ -32,12 +32,12 @@
 
 @if ($booths->isEmpty())
     <div class="card card-coop p-5 text-center">
-        <h2 class="h6 fw-bold mb-2">Booth Tidak Ditemukan</h2>
+        <h2 class="h6 fw-bold mb-2">Warung Tidak Ditemukan</h2>
         <p class="small text-muted-coop mb-3">
-            Tidak ada booth UMKM yang sesuai dengan kata kunci pencarian Anda.
+            Tidak ada warung UMKM yang sesuai dengan kata kunci pencarian Anda.
         </p>
         <div>
-            <a href="{{ route('booths.index') }}" class="btn btn-sm btn-coop-primary px-4">Tampilkan Semua Booth</a>
+            <a href="{{ route('booths.index') }}" class="btn btn-sm btn-coop-primary px-4">Tampilkan Semua Warung</a>
         </div>
     </div>
 @else
@@ -48,13 +48,13 @@
                     @if ($booth->photoUrl())
                         <img
                             src="{{ $booth->photoUrl() }}"
-                            alt="Foto Booth {{ $booth->name }}"
+                            alt="Foto Warung {{ $booth->name }}"
                             class="card-img-top object-fit-cover"
                             style="height: 180px;"
                         >
                     @else
                         <div class="d-flex flex-column justify-content-center align-items-center bg-body-secondary text-muted-coop border-bottom" style="height: 180px;">
-                            <span class="small fw-semibold">[LOGO / FOTO BOOTH BELUM DIUNGGAH]</span>
+                            <span class="small fw-semibold">[LOGO / FOTO WARUNG BELUM DIUNGGAH]</span>
                             <span class="small">{{ $booth->location ?: 'Area Koperasi UNSADA' }}</span>
                         </div>
                     @endif
@@ -70,7 +70,7 @@
                         </div>
 
                         <p class="small text-muted-coop mb-3 flex-grow-1">
-                            {{ $booth->description ?: 'Belum ada deskripsi booth.' }}
+                            {{ $booth->description ?: 'Belum ada deskripsi warung.' }}
                         </p>
 
                         <div class="p-3 rounded bg-body-tertiary border small mb-3">
@@ -81,7 +81,7 @@
                         </div>
 
                         <a href="{{ route('booths.show', $booth->slug) }}" class="btn btn-coop-primary w-100 justify-content-center">
-                            Lihat Produk Booth Ini
+                            Lihat Produk Warung Ini
                         </a>
                     </div>
                 </div>

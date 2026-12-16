@@ -13,7 +13,7 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('penjual.booth.edit') }}" class="btn btn-outline-primary">
-            Pengaturan Profil Booth
+            Pengaturan Profil Warung
         </a>
         <a href="{{ route('penjual.dashboard') }}" class="btn btn-outline-secondary">
             Kembali ke Dashboard
@@ -48,7 +48,7 @@
 
         <div class="col-md-5">
             <div class="p-3 rounded border bg-body-tertiary small">
-                <div class="text-muted-coop">Outlet / Booth Terhubung:</div>
+                <div class="text-muted-coop">Outlet / Warung Terhubung:</div>
                 <div class="fw-bold">{{ $booth->name }}</div>
                 <div class="text-muted-coop">{{ $booth->location ?: 'Area Koperasi UNSADA' }}</div>
             </div>
@@ -103,7 +103,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="phone" class="form-label fw-semibold">Nomor Telepon / WhatsApp Pemilik & Booth</label>
+                    <label for="phone" class="form-label fw-semibold">Nomor Telepon / WhatsApp Pemilik & Warung</label>
                     <input
                         type="text"
                         id="phone"
@@ -113,7 +113,7 @@
                         placeholder="0812xxxxxxxx"
                     >
                     <div class="form-text small">
-                        Tersinkron otomatis dengan kontak pada halaman Profil Booth Anda.
+                        Tersinkron otomatis dengan kontak pada halaman Profil Warung Anda.
                     </div>
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>

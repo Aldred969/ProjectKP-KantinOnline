@@ -10,9 +10,7 @@ class ResetPasswordNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public readonly string $token)
-    {
-    }
+    public function __construct(public readonly string $token) {}
 
     /**
      * @return array<int, string>
@@ -34,14 +32,14 @@ class ResetPasswordNotification extends Notification
             session()->flash('local_reset_url', $resetUrl);
         }
 
-        $expireMinutes = (int) config('auth.passwords.' . config('auth.defaults.passwords') . '.expire', 60);
+        $expireMinutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
 
         return (new MailMessage)
-            ->subject('Permintaan Reset Kata Sandi - Booth Online UMKM UNSADA')
-            ->greeting('Halo, ' . ($notifiable->name ?? 'Pengguna') . '!')
-            ->line('Kami menerima permintaan pengaturan ulang kata sandi untuk akun Booth Online UMKM Anda.')
+            ->subject('Permintaan Reset Kata Sandi - Warung Online UMKM UNSADA')
+            ->greeting('Halo, '.($notifiable->name ?? 'Pengguna').'!')
+            ->line('Kami menerima permintaan pengaturan ulang kata sandi untuk akun Warung Online UMKM Anda.')
             ->action('Atur Ulang Kata Sandi', $resetUrl)
-            ->line('Tautan reset kata sandi ini hanya berlaku selama ' . $expireMinutes . ' menit.')
+            ->line('Tautan reset kata sandi ini hanya berlaku selama '.$expireMinutes.' menit.')
             ->line('Apabila Anda tidak merasa mengajukan permintaan ini, silakan abaikan email ini dan kata sandi Anda tetap aman.');
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Produk Booth')
+@section('title', 'Kelola Produk Warung')
 
 @push('styles')
 <style>
@@ -250,10 +250,10 @@
     <div class="d-flex align-items-start gap-3">
         <span class="seller-page-accent" aria-hidden="true"></span>
         <div>
-            <div class="seller-eyebrow">Manajemen Menu Booth</div>
+            <div class="seller-eyebrow">Manajemen Menu Warung</div>
             <h1 class="h4 fw-bold mb-1">Daftar Produk: {{ $booth->name }}</h1>
             <p class="small text-muted-coop mb-0">
-                Kelola menu makanan dan minuman, harga, stok, foto, serta status ketersediaan produk milik booth Anda.
+                Kelola menu makanan dan minuman, harga, stok, foto, serta status ketersediaan produk milik warung Anda.
             </p>
         </div>
     </div>
@@ -276,9 +276,9 @@
                 <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
         </div>
-        <h2 class="h5 fw-bold mb-1">Belum Ada Produk di Booth Anda</h2>
+        <h2 class="h5 fw-bold mb-1">Belum Ada Produk di Warung Anda</h2>
         <p class="small text-muted-coop mb-4">
-            Tambahkan menu makanan atau minuman pertama agar pembeli dapat melihat dan memesan dari booth Anda.
+            Tambahkan menu makanan atau minuman pertama agar pembeli dapat melihat dan memesan dari warung Anda.
         </p>
         <a href="{{ route('penjual.products.create') }}" class="btn btn-coop-primary px-4">
             + Tambah Produk Pertama
@@ -305,7 +305,7 @@
         </div>
 
         @if ($usedCategories->count() > 1)
-            <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Saring produk booth berdasarkan kategori">
+            <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Saring produk warung berdasarkan kategori">
                 <button
                     type="button"
                     class="seller-filter-pill is-active"
@@ -469,7 +469,7 @@
                 </div>
                 <div class="modal-body">
                     <p class="mb-2">
-                        Apakah Anda yakin ingin menghapus produk <strong id="deleteModalProductName">ini</strong> dari daftar menu booth?
+                        Apakah Anda yakin ingin menghapus produk <strong id="deleteModalProductName">ini</strong> dari daftar menu warung?
                     </p>
                     <p class="small text-muted-coop mb-0">
                         Produk akan dihapus dari katalog pembeli. Riwayat pesanan lama yang pernah memakai produk ini tetap tersimpan aman.

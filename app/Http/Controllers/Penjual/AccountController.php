@@ -76,7 +76,7 @@ class AccountController extends Controller
 
         return redirect()
             ->route('penjual.account.edit')
-            ->with('success', 'Data akun dan alamat email login Anda berhasil diperbarui (' . $user->email . ').');
+            ->with('success', 'Data akun dan alamat email login Anda berhasil diperbarui ('.$user->email.').');
     }
 
     /**
@@ -117,12 +117,12 @@ class AccountController extends Controller
         return Booth::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'name' => 'Booth ' . $user->name,
-                'slug' => Str::slug('booth-' . $user->name . '-' . $user->id),
-                'description' => 'Booth UMKM kuliner anggota Koperasi Universitas Darma Persada.',
+                'name' => 'Warung '.$user->name,
+                'slug' => Str::slug('warung-'.$user->name.'-'.$user->id),
+                'description' => 'Warung UMKM kuliner anggota Koperasi Universitas Darma Persada.',
                 'location' => 'Area Koperasi Kampus UNSADA',
                 'phone' => $user->phone,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]
         );

@@ -10,14 +10,14 @@
                 <span class="badge bg-warning text-dark fw-semibold mb-1">Verifikasi Sebelum Simpan Transaksi</span>
                 <h1 class="h4 fw-bold mb-1">Ringkasan Pesanan & Konfirmasi Pembayaran</h1>
                 <p class="small text-muted-coop mb-0">
-                    Periksa rincian harga di bawah ini, lakukan pembayaran melalui QR Code atau nomor rekening booth, lalu unggah <strong>screenshot bukti pembayaran/transfer</strong> sebelum mengonfirmasi pesanan.
+                    Periksa rincian harga di bawah ini, lakukan pembayaran melalui QR Code atau nomor rekening warung, lalu unggah <strong>screenshot bukti pembayaran/transfer</strong> sebelum mengonfirmasi pesanan.
                 </p>
             </div>
 
             <div class="p-3 rounded border bg-body-tertiary mb-4 small">
                 <div class="row gy-2">
                     <div class="col-sm-6">
-                        <div class="text-muted-coop">Booth Tujuan Pemesanan:</div>
+                        <div class="text-muted-coop">Warung Tujuan Pemesanan:</div>
                         <div class="fw-bold">{{ $booth->name }} ({{ $booth->location ?: 'Area Koperasi' }})</div>
                     </div>
                     <div class="col-sm-6">
@@ -27,7 +27,7 @@
                     <div class="col-sm-6">
                         <div class="text-muted-coop">Metode Pembayaran / Pengantaran:</div>
                         <div class="fw-semibold">
-                            {{ $preview['payment_method'] }}
+                            {{ \App\Models\Order::formatPaymentMethod($preview['payment_method']) }}
                             @if ((float) ($preview['delivery_fee'] ?? 0) > 0)
                                 <span class="badge bg-warning text-dark ms-1">+Rp {{ number_format((float) $preview['delivery_fee'], 0, ',', '.') }}</span>
                             @endif
@@ -76,7 +76,7 @@
                         </tr>
                         <tr>
                             <td colspan="3" class="text-end small text-muted-coop">
-                                Biaya Pengantaran ({{ $preview['payment_method'] === 'Delivery / Diantarkan' ? 'Delivery / Diantarkan' : 'Ambil di Booth' }}):
+                                Biaya Pengantaran ({{ $preview['payment_method'] === 'Delivery / Diantarkan' ? 'Delivery / Diantarkan' : 'Ambil di Warung' }}):
                             </td>
                             <td class="text-end fw-semibold">
                                 Rp {{ number_format((float) ($preview['delivery_fee'] ?? 0), 0, ',', '.') }}
@@ -92,7 +92,7 @@
                 </table>
             </div>
 
-            <!-- Bagian 2: Informasi QR Code / Rekening Booth & Upload Bukti Pembayaran -->
+            <!-- Bagian 2: Informasi QR Code / Rekening Warung & Upload Bukti Pembayaran -->
             <form action="{{ route('pembeli.orders.store') }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
                 <input type="hidden" name="booth_id" value="{{ $booth->id }}">
@@ -121,13 +121,13 @@
                                 @endif
 
                                 <div class="mb-3">
-                                    <span class="small text-muted-coop d-block">Instruksi Pembayaran Booth:</span>
+                                    <span class="small text-muted-coop d-block">Instruksi Pembayaran Warung:</span>
                                     <span class="small fw-semibold">{{ $booth->payment_info ?: 'Silakan lakukan pembayaran sesuai nominal total pesanan.' }}</span>
                                 </div>
 
                                 @if ($booth->qrisImageUrl())
                                     <div class="text-center p-2 rounded border bg-body-tertiary">
-                                        <div class="small fw-semibold mb-2">Scan QR Code / QRIS Pembayaran Booth:</div>
+                                        <div class="small fw-semibold mb-2">Scan QR Code / QRIS Pembayaran Warung:</div>
                                         <img
                                             src="{{ $booth->qrisImageUrl() }}"
                                             alt="QR Code Pembayaran {{ $booth->name }}"

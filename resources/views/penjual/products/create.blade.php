@@ -9,7 +9,7 @@
             <div class="mb-3">
                 <h1 class="h4 fw-bold mb-1">Tambah Produk Baru ke {{ $booth->name }}</h1>
                 <p class="small text-muted-coop mb-0">
-                    Isi rincian produk makanan atau minuman yang akan ditawarkan pada halaman booth Anda.
+                    Isi rincian produk makanan atau minuman yang akan ditawarkan pada halaman warung Anda.
                 </p>
             </div>
 

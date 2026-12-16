@@ -13,9 +13,12 @@
             Kontak: <strong>{{ $booth->phone ?: ($booth->user->phone ?? '-') }}</strong>
         </p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('admin.booths.edit', $booth) }}" class="btn btn-coop-primary">
+            Edit Profil Warung
+        </a>
         <a href="{{ route('booths.show', $booth->slug) }}" class="btn btn-outline-primary">
-            Lihat Halaman Publik Booth
+            Lihat Halaman Publik Warung
         </a>
         <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">
             Kembali ke Monitoring Koperasi
@@ -56,12 +59,12 @@
             <div class="small text-muted-coop mb-1">Status & Info Pembayaran</div>
             <div class="mb-1">
                 @if ($booth->is_open)
-                    <span class="badge bg-success">Booth Sedang Buka</span>
+                    <span class="badge bg-success">Warung Sedang Buka</span>
                 @else
-                    <span class="badge bg-secondary">Booth Sedang Tutup</span>
+                    <span class="badge bg-secondary">Warung Sedang Tutup</span>
                 @endif
             </div>
-            <div class="small text-muted-coop">{{ $booth->payment_info ?: 'Tunai di Booth' }}</div>
+            <div class="small text-muted-coop">{{ $booth->payment_info ?: 'Tunai di Warung' }}</div>
         </div>
     </div>
 </div>
@@ -178,7 +181,7 @@
                                     </div>
                                 @endforeach
                             </td>
-                            <td class="small">{{ $order->payment_method }}</td>
+                            <td class="small">{{ $order->paymentMethodLabel() }}</td>
                             <td class="fw-bold text-success">
                                 Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}
                             </td>
@@ -207,7 +210,7 @@
 <div class="card card-coop shadow-sm p-4">
     <h2 class="h5 fw-bold mb-1">Riwayat Pencatatan Penjualan Offline (Manual) pada {{ $booth->name }}</h2>
     <p class="small text-muted-coop mb-3">
-        Transaksi penjualan langsung di lokasi booth yang dicatat manual oleh penjual (terpisah dari pesanan online web).
+        Transaksi penjualan langsung di lokasi warung yang dicatat manual oleh penjual (terpisah dari pesanan online web).
     </p>
 
     @if ($boothOfflineSales->isEmpty())
@@ -240,7 +243,7 @@
                             <td class="text-center fw-bold">{{ $sale->quantity }} porsi</td>
                             <td class="small">
                                 <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">
-                                    {{ $sale->payment_method }}
+                                    {{ $sale->paymentMethodLabel() }}
                                 </span>
                             </td>
                             <td class="small">

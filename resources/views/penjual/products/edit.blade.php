@@ -138,7 +138,7 @@
                                     style="max-height: 220px;"
                                 >
                                 <div id="photoPreviewMeta" class="small text-muted-coop mt-1">
-                                    {{ $product->photoUrl() ? 'Foto tersimpan pada menu booth.' : '' }}
+                                    {{ $product->photoUrl() ? 'Foto tersimpan pada menu warung.' : '' }}
                                 </div>
                             </div>
                         </div>
@@ -214,7 +214,7 @@
 
             if (initialSrc) {
                 previewImg.src = initialSrc;
-                previewMeta.textContent = 'Foto tersimpan pada menu booth.';
+                previewMeta.textContent = 'Foto tersimpan pada menu warung.';
                 label.textContent = 'Foto Produk Saat Ini';
                 emptyBox.classList.add('d-none');
                 emptyBox.classList.remove('d-flex');

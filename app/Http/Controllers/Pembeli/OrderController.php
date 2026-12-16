@@ -32,7 +32,7 @@ class OrderController extends Controller
             'payment_method' => ['required', 'string', Rule::in(Order::allowedPaymentMethods())],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
-            'booth_id.required' => 'Booth tujuan pemesanan tidak valid.',
+            'booth_id.required' => 'Warung tujuan pemesanan tidak valid.',
             'items.required' => 'Silakan pilih minimal satu produk untuk dipesan.',
             'payment_method.required' => 'Silakan pilih metode pembayaran atau pengantaran.',
             'payment_method.in' => 'Pilihan metode pembayaran atau pengantaran tidak valid.',
@@ -41,7 +41,7 @@ class OrderController extends Controller
         $booth = Booth::with('user')->findOrFail((int) $validated['booth_id']);
 
         if (! $booth->is_open) {
-            return back()->with('error', 'Maaf, Booth "' . $booth->name . '" sedang tutup sehingga belum dapat menerima pesanan.');
+            return back()->with('error', 'Maaf, Warung "'.$booth->name.'" sedang tutup sehingga belum dapat menerima pesanan.');
         }
 
         // Saring hanya produk dengan jumlah > 0
@@ -55,7 +55,7 @@ class OrderController extends Controller
                 ->with('error', 'Masukkan jumlah pembelian minimal 1 porsi pada produk yang ingin dipesan.');
         }
 
-        // Ambil data produk dari database dan pastikan seluruhnya milik booth yang sama
+        // Ambil data produk dari database dan pastikan seluruhnya milik warung yang sama
         $products = Product::query()
             ->where('booth_id', $booth->id)
             ->whereIn('id', $requestedItems->keys()->all())
@@ -65,7 +65,7 @@ class OrderController extends Controller
         if ($products->count() !== $requestedItems->count()) {
             return back()
                 ->withInput()
-                ->with('error', 'Satu pesanan hanya dapat berisi produk yang berasal dari satu booth yang sama.');
+                ->with('error', 'Satu pesanan hanya dapat berisi produk yang berasal dari satu warung yang sama.');
         }
 
         $summaryItems = [];
@@ -78,13 +78,13 @@ class OrderController extends Controller
             if (! $product->is_available) {
                 return back()
                     ->withInput()
-                    ->with('error', 'Produk "' . $product->name . '" saat ini sedang tidak tersedia.');
+                    ->with('error', 'Produk "'.$product->name.'" saat ini sedang tidak tersedia.');
             }
 
             if ($qty > $product->stock) {
                 return back()
                     ->withInput()
-                    ->with('error', 'Jumlah pembelian untuk "' . $product->name . '" (' . $qty . ') melebihi stok yang tersedia (' . $product->stock . ' porsi).');
+                    ->with('error', 'Jumlah pembelian untuk "'.$product->name.'" ('.$qty.') melebihi stok yang tersedia ('.$product->stock.' porsi).');
             }
 
             // Harga satuan dan subtotal dihitung murni dari database server
@@ -155,7 +155,7 @@ class OrderController extends Controller
             'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
-            'booth_id.required' => 'Booth tujuan tidak valid.',
+            'booth_id.required' => 'Warung tujuan tidak valid.',
             'items.required' => 'Rincian produk pesanan tidak boleh kosong.',
             'payment_method.required' => 'Metode pembayaran wajib dipilih.',
             'payment_method.in' => 'Metode pembayaran atau pengantaran tidak valid.',
@@ -175,7 +175,7 @@ class OrderController extends Controller
 
                 if (! $booth->is_open) {
                     throw ValidationException::withMessages([
-                        'booth_id' => 'Maaf, Booth "' . $booth->name . '" baru saja tutup dan tidak dapat menerima pesanan.',
+                        'booth_id' => 'Maaf, Warung "'.$booth->name.'" baru saja tutup dan tidak dapat menerima pesanan.',
                     ]);
                 }
 
@@ -198,7 +198,7 @@ class OrderController extends Controller
 
                 if ($products->count() !== $requestedItems->count()) {
                     throw ValidationException::withMessages([
-                        'items' => 'Seluruh produk dalam satu pesanan harus berasal dari booth yang sama.',
+                        'items' => 'Seluruh produk dalam satu pesanan harus berasal dari warung yang sama.',
                     ]);
                 }
 
@@ -211,13 +211,13 @@ class OrderController extends Controller
 
                     if ($product->trashed() || ! $product->is_available) {
                         throw ValidationException::withMessages([
-                            'items' => 'Produk "' . $product->name . '" sudah tidak tersedia.',
+                            'items' => 'Produk "'.$product->name.'" sudah tidak tersedia.',
                         ]);
                     }
 
                     if ($qty > $product->stock) {
                         throw ValidationException::withMessages([
-                            'items' => 'Stok produk "' . $product->name . '" tidak mencukupi (Tersisa: ' . $product->stock . ' porsi).',
+                            'items' => 'Stok produk "'.$product->name.'" tidak mencukupi (Tersisa: '.$product->stock.' porsi).',
                         ]);
                     }
 
@@ -283,7 +283,7 @@ class OrderController extends Controller
 
         return redirect()
             ->route('pembeli.orders.show', $order)
-            ->with('success', 'Pesanan berhasil dibuat dengan kode ' . $order->order_code . ' beserta bukti pembayaran Anda!');
+            ->with('success', 'Pesanan berhasil dibuat dengan kode '.$order->order_code.' beserta bukti pembayaran Anda!');
     }
 
     /**
@@ -343,7 +343,7 @@ class OrderController extends Controller
     protected function generateUniqueOrderCode(): string
     {
         do {
-            $code = 'INV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $code = 'INV-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
         } while (Order::where('order_code', $code)->exists());
 
         return $code;

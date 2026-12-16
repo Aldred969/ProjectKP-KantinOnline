@@ -272,7 +272,7 @@
             Profil & Ubah Password
         </a>
         <a href="{{ route('booths.index') }}" class="btn btn-outline-secondary px-3">
-            Lihat Daftar Booth
+            Lihat Daftar Warung
         </a>
     </div>
 </div>
@@ -424,7 +424,7 @@
 
                             <div class="buyer-order-ribbon">
                                 <div class="text-truncate">
-                                    <div class="fw-bold text-truncate">{{ $order->booth->name ?? 'Booth UMKM' }}</div>
+                                    <div class="fw-bold text-truncate">{{ $order->booth->name ?? 'Warung UMKM' }}</div>
                                     <div style="font-size: 0.7rem; color: rgba(248, 250, 252, 0.85);">
                                         {{ $order->booth->location ?: 'Area Koperasi UNSADA' }}
                                     </div>
@@ -450,7 +450,7 @@
                                     </span>
                                 @else
                                     <span class="badge bg-body-tertiary text-body border fw-semibold">
-                                        Ambil di Booth
+                                        Ambil di Warung
                                     </span>
                                 @endif
                             </div>

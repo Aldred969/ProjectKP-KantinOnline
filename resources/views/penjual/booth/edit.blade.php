@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Profil Booth UMKM')
+@section('title', 'Kelola Profil Warung UMKM')
 
 @section('content')
 <div class="row justify-content-center">
@@ -8,13 +8,13 @@
         <div class="card card-coop shadow-sm p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                 <div>
-                    <h1 class="h4 fw-bold mb-1">Pengaturan Profil Booth & Pembayaran UMKM</h1>
+                    <h1 class="h4 fw-bold mb-1">Pengaturan Profil Warung & Pembayaran UMKM</h1>
                     <p class="small text-muted-coop mb-0">
-                        Perbarui identitas outlet, lokasi blok koperasi, nomor rekening pembayaran, gambar QR Code (QRIS), dan foto booth Anda.
+                        Perbarui identitas outlet, lokasi blok koperasi, nomor rekening pembayaran, gambar QR Code (QRIS), dan foto warung Anda.
                     </p>
                 </div>
                 <a href="{{ route('booths.show', $booth->slug) }}" class="btn btn-sm btn-outline-secondary">
-                    Lihat Tampilan Publik Booth
+                    Lihat Tampilan Publik Warung
                 </a>
             </div>
 
@@ -24,7 +24,7 @@
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label for="name" class="form-label fw-semibold">Nama Booth UMKM</label>
+                        <label for="name" class="form-label fw-semibold">Nama Warung UMKM</label>
                         <input
                             type="text"
                             id="name"
@@ -39,14 +39,14 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="location" class="form-label fw-semibold">Lokasi / Nomor Blok Booth</label>
+                        <label for="location" class="form-label fw-semibold">Lokasi / Nomor Blok Warung</label>
                         <input
                             type="text"
                             id="location"
                             name="location"
                             value="{{ old('location', $booth->location) }}"
                             class="form-control @error('location') is-invalid @enderror"
-                            placeholder="Contoh: Booth Koperasi Blok A-01"
+                            placeholder="Contoh: Warung Koperasi Blok A-01"
                             required
                         >
                         @error('location')
@@ -55,7 +55,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="phone" class="form-label fw-semibold">Nomor Telepon / WhatsApp Booth</label>
+                        <label for="phone" class="form-label fw-semibold">Nomor Telepon / WhatsApp Warung</label>
                         <input
                             type="text"
                             id="phone"
@@ -71,7 +71,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="photo" class="form-label fw-semibold">Unggah Foto / Logo Booth (Maks. 2MB)</label>
+                        <label for="photo" class="form-label fw-semibold">Unggah Foto / Logo Warung (Maks. 2MB)</label>
                         <input
                             type="file"
                             id="photo"
@@ -84,7 +84,7 @@
                         @enderror
                         @if ($booth->photoUrl())
                             <div class="mt-2">
-                                <span class="small text-muted-coop d-block mb-1">Foto Booth Saat Ini:</span>
+                                <span class="small text-muted-coop d-block mb-1">Foto Warung Saat Ini:</span>
                                 <img src="{{ $booth->photoUrl() }}" alt="Foto {{ $booth->name }}" class="rounded border" style="height: 75px; object-fit: cover;">
                             </div>
                         @endif
@@ -100,7 +100,7 @@
 
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label for="bank_account" class="form-label fw-semibold">Nomor Rekening Pembayaran Booth</label>
+                                    <label for="bank_account" class="form-label fw-semibold">Nomor Rekening Pembayaran Warung</label>
                                     <input
                                         type="text"
                                         id="bank_account"
@@ -161,7 +161,7 @@
                     </div>
 
                     <div class="col-12">
-                        <label for="description" class="form-label fw-semibold">Deskripsi Booth</label>
+                        <label for="description" class="form-label fw-semibold">Deskripsi Warung</label>
                         <textarea
                             id="description"
                             name="description"
@@ -186,7 +186,7 @@
                                 {{ old('is_open', $booth->is_open) ? 'checked' : '' }}
                             >
                             <label class="form-check-label fw-semibold" for="is_open">
-                                Status Booth Sedang Buka (Dapat Menerima Pesanan Pembeli)
+                                Status Warung Sedang Buka (Dapat Menerima Pesanan Pembeli)
                             </label>
                         </div>
                     </div>
@@ -194,7 +194,7 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
                     <a href="{{ route('penjual.dashboard') }}" class="btn btn-outline-secondary">Kembali</a>
-                    <button type="submit" class="btn btn-coop-primary px-4">Simpan Perubahan Booth</button>
+                    <button type="submit" class="btn btn-coop-primary px-4">Simpan Perubahan Warung</button>
                 </div>
             </form>
         </div>

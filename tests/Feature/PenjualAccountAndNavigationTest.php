@@ -32,12 +32,12 @@ class PenjualAccountAndNavigationTest extends TestCase
         $this->actingAs($penjual)->get(route('home'))->assertRedirect(route('penjual.dashboard'));
         $this->actingAs($penjual)->get(route('booths.index'))->assertRedirect(route('penjual.dashboard'));
 
-        // Navbar pada dashboard penjual tidak menampilkan Beranda & Daftar Booth, namun menampilkan Akun & Keamanan
+        // Navbar pada dashboard penjual tidak menampilkan Beranda & Daftar Warung, namun menampilkan Akun & Keamanan
         $this->actingAs($penjual)
             ->get(route('penjual.dashboard'))
             ->assertOk()
             ->assertDontSee('>Beranda<', false)
-            ->assertDontSee('Daftar Booth')
+            ->assertDontSee('Daftar Warung')
             ->assertSee('Akun & Keamanan', false);
     }
 

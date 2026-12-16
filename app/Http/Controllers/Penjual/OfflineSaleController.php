@@ -151,12 +151,12 @@ class OfflineSaleController extends Controller
 
                 // Pemeriksaan kepemilikan produk di sisi server
                 if ((int) $product->booth_id !== (int) $booth->id) {
-                    abort(403, 'Akses ditolak. Anda hanya dapat mencatat penjualan offline untuk produk milik booth Anda sendiri.');
+                    abort(403, 'Akses ditolak. Anda hanya dapat mencatat penjualan offline untuk produk milik warung Anda sendiri.');
                 }
 
                 if ($deductStock && $quantity > $product->stock) {
                     throw ValidationException::withMessages([
-                        'quantity' => 'Jumlah terjual (' . $quantity . ' porsi) melebihi sisa stok produk "' . $product->name . '" (' . $product->stock . ' porsi). Sesuaikan stok atau nonaktifkan opsi pengurangan stok otomatis.',
+                        'quantity' => 'Jumlah terjual ('.$quantity.' porsi) melebihi sisa stok produk "'.$product->name.'" ('.$product->stock.' porsi). Sesuaikan stok atau nonaktifkan opsi pengurangan stok otomatis.',
                     ]);
                 }
 
@@ -196,7 +196,7 @@ class OfflineSaleController extends Controller
             ->route('penjual.offline-sales.index')
             ->with(
                 'success',
-                'Penjualan offline ' . $sale->sale_code . ' (' . $sale->product_name . ' x' . $sale->quantity . ' = Rp ' . number_format((float) $sale->total_price, 0, ',', '.') . ') berhasil dicatat.'
+                'Penjualan offline '.$sale->sale_code.' ('.$sale->product_name.' x'.$sale->quantity.' = Rp '.number_format((float) $sale->total_price, 0, ',', '.').') berhasil dicatat.'
             );
     }
 
@@ -228,7 +228,7 @@ class OfflineSaleController extends Controller
             $offlineSale->delete();
         });
 
-        $message = 'Catatan penjualan offline ' . $saleCode . ' berhasil dihapus.';
+        $message = 'Catatan penjualan offline '.$saleCode.' berhasil dihapus.';
         if ($restoredStock) {
             $message .= ' Stok produk telah dikembalikan secara otomatis.';
         }
@@ -244,14 +244,14 @@ class OfflineSaleController extends Controller
     protected function authorizeOfflineSaleOwnership(OfflineSale $offlineSale, Booth $booth): void
     {
         if ((int) $offlineSale->booth_id !== (int) $booth->id) {
-            abort(403, 'Akses ditolak. Anda tidak berhak menghapus catatan penjualan offline milik booth lain.');
+            abort(403, 'Akses ditolak. Anda tidak berhak menghapus catatan penjualan offline milik warung lain.');
         }
     }
 
     protected function generateUniqueSaleCode(): string
     {
         do {
-            $code = 'OFF-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $code = 'OFF-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
         } while (OfflineSale::where('sale_code', $code)->exists());
 
         return $code;
@@ -264,12 +264,12 @@ class OfflineSaleController extends Controller
         return Booth::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'name' => 'Booth ' . $user->name,
-                'slug' => Str::slug('booth-' . $user->name . '-' . $user->id),
-                'description' => 'Booth UMKM kuliner anggota Koperasi Universitas Darma Persada.',
+                'name' => 'Warung '.$user->name,
+                'slug' => Str::slug('warung-'.$user->name.'-'.$user->id),
+                'description' => 'Warung UMKM kuliner anggota Koperasi Universitas Darma Persada.',
                 'location' => 'Area Koperasi Kampus UNSADA',
                 'phone' => $user->phone,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]
         );

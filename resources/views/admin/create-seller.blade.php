@@ -13,7 +13,7 @@
                     </span>
                     <h1 class="h4 fw-bold mb-1">Buat Akun Login Penjual Baru</h1>
                     <p class="small text-muted-coop mb-0">
-                        Buat kredensial login untuk pemilik outlet UMKM baru. Pengaturan detail profil outlet online (nama booth, lokasi, deskripsi, foto, kontak, dan produk) akan dilengkapi sendiri oleh Penjual setelah login.
+                        Buat kredensial login untuk pemilik outlet UMKM baru. Pengaturan detail profil outlet online (nama warung, lokasi, deskripsi, foto, kontak, dan produk) akan dilengkapi sendiri oleh Penjual setelah login.
                     </p>
                 </div>
             </div>

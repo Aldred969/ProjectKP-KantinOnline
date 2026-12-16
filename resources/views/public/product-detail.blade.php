@@ -38,7 +38,7 @@
                 @if ($product->canBeOrdered())
                     <span class="badge bg-success">Tersedia (Stok: {{ $product->stock }} porsi)</span>
                 @else
-                    <span class="badge bg-danger">Stok Habis / Booth Tutup</span>
+                    <span class="badge bg-danger">Stok Habis / Warung Tutup</span>
                 @endif
             </div>
 
@@ -62,7 +62,7 @@
                         @endif
                     </div>
                     <div class="col-sm-6">
-                        <div class="text-muted-coop">Dijual oleh Booth:</div>
+                        <div class="text-muted-coop">Dijual oleh Warung:</div>
                         <div class="fw-semibold">
                             <a href="{{ route('booths.show', $product->booth->slug) }}" class="text-decoration-none">
                                 {{ $product->booth->name }}
@@ -83,7 +83,7 @@
         <div class="card card-coop shadow-sm p-4">
             <h2 class="h5 fw-bold mb-2">Formulir Pemesanan Produk</h2>
             <p class="small text-muted-coop mb-3">
-                Satu pesanan berlaku untuk satu booth (<strong>{{ $product->booth->name }}</strong>). Sebelum pesanan disimpan, sistem akan menampilkan halaman <strong>Ringkasan Pesanan</strong> untuk Anda periksa.
+                Satu pesanan berlaku untuk satu warung (<strong>{{ $product->booth->name }}</strong>). Sebelum pesanan disimpan, sistem akan menampilkan halaman <strong>Ringkasan Pesanan</strong> untuk Anda periksa.
             </p>
 
             @guest
@@ -105,7 +105,7 @@
                     </div>
                 @elseif (! $product->canBeOrdered())
                     <div class="alert alert-danger border-0 small mb-0">
-                        Maaf, produk ini sedang tidak dapat dipesan karena stok habis atau booth sedang tutup.
+                        Maaf, produk ini sedang tidak dapat dipesan karena stok habis atau warung sedang tutup.
                     </div>
                 @else
                     <form action="{{ route('pembeli.orders.preview') }}" method="POST">
@@ -166,17 +166,17 @@
                             <label for="payment_method" class="form-label fw-semibold small">Metode Pembayaran & Pengambilan</label>
                             <select id="payment_method" name="payment_method" class="form-select" required>
                                 <option value="Tunai di Booth" {{ old('payment_method') === 'Tunai di Booth' ? 'selected' : '' }}>
-                                    Tunai Saat Pengambilan di Booth (Tanpa Biaya Tambahan)
+                                    Tunai Saat Pengambilan di Warung (Tanpa Biaya Tambahan)
                                 </option>
                                 <option value="Transfer Manual" {{ old('payment_method') === 'Transfer Manual' ? 'selected' : '' }}>
-                                    Transfer Rekening / QRIS Booth Manual (Tanpa Biaya Tambahan)
+                                    Transfer Rekening / QRIS Warung Manual (Tanpa Biaya Tambahan)
                                 </option>
                                 <option value="Delivery / Diantarkan" {{ old('payment_method') === 'Delivery / Diantarkan' ? 'selected' : '' }}>
                                     Delivery / Diantarkan (+Rp 1.500 Biaya Pengantaran)
                                 </option>
                             </select>
                             <div class="form-text small">
-                                Info Booth: {{ $product->booth->payment_info ?: 'Bayar tunai di kasir booth.' }}
+                                Info Warung: {{ $product->booth->payment_info ?: 'Bayar tunai di kasir warung.' }}
                                 <span class="d-block mt-1 text-warning-emphasis fw-semibold">
                                     Catatan: Pilihan Delivery / Diantarkan otomatis menambahkan Rp 1.500 pada total harga pembelian.
                                 </span>

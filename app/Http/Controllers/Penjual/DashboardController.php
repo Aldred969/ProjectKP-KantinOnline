@@ -21,12 +21,12 @@ class DashboardController extends Controller
         $booth = Booth::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'name' => 'Booth ' . $user->name,
-                'slug' => Str::slug('booth-' . $user->name . '-' . $user->id),
-                'description' => 'Booth UMKM kuliner anggota Koperasi Universitas Darma Persada.',
+                'name' => 'Warung '.$user->name,
+                'slug' => Str::slug('warung-'.$user->name.'-'.$user->id),
+                'description' => 'Warung UMKM kuliner anggota Koperasi Universitas Darma Persada.',
                 'location' => 'Area Koperasi Kampus UNSADA',
                 'phone' => $user->phone,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]
         );

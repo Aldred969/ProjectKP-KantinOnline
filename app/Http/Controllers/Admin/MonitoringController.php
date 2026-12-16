@@ -149,9 +149,9 @@ class MonitoringController extends Controller
                 'role' => User::ROLE_PENJUAL,
             ]);
 
-            $defaultBoothName = 'Outlet ' . $newSeller->name;
-            $baseSlug = Str::slug($defaultBoothName) ?: 'outlet-umkm';
-            $slug = $baseSlug . '-' . $newSeller->id;
+            $defaultBoothName = $newSeller->name;
+            $baseSlug = Str::slug($defaultBoothName) ?: 'warung-umkm';
+            $slug = $baseSlug.'-'.$newSeller->id;
 
             Booth::create([
                 'user_id' => $newSeller->id,
@@ -160,7 +160,7 @@ class MonitoringController extends Controller
                 'description' => 'Profil outlet belum dilengkapi oleh penjual.',
                 'location' => 'Belum diatur penjual',
                 'phone' => null,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]);
 
@@ -171,7 +171,7 @@ class MonitoringController extends Controller
             ->route('admin.dashboard')
             ->with(
                 'success',
-                'Akun login Penjual atas nama "' . $seller->name . '" (' . $seller->email . ') berhasil dibuat! Penjual kini dapat login untuk melengkapi detail outlet online miliknya.'
+                'Akun login Penjual atas nama "'.$seller->name.'" ('.$seller->email.') berhasil dibuat! Penjual kini dapat login untuk melengkapi detail outlet online miliknya.'
             );
     }
 

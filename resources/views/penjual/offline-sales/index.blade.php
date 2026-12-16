@@ -5,10 +5,10 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <span class="badge bg-warning text-dark fw-semibold mb-1">Catatan Khusus Penjualan Langsung di Booth</span>
+        <span class="badge bg-warning text-dark fw-semibold mb-1">Catatan Khusus Penjualan Langsung di Warung</span>
         <h1 class="h3 fw-bold mb-1">Pencatatan Penjualan Offline: {{ $booth->name }}</h1>
         <p class="small text-muted-coop mb-0">
-            Catat produk yang terjual langsung di lokasi booth secara manual. Seluruh data di halaman ini <strong>disimpan dan direkap terpisah</strong> dari pesanan online melalui website.
+            Catat produk yang terjual langsung di lokasi warung secara manual. Seluruh data di halaman ini <strong>disimpan dan direkap terpisah</strong> dari pesanan online melalui website.
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
@@ -66,12 +66,12 @@
         <div class="card card-coop shadow-sm p-4">
             <h2 class="h5 fw-bold mb-1">Catat Penjualan Offline Baru</h2>
             <p class="small text-muted-coop mb-3">
-                Pilih produk yang terjual di booth dan masukkan jumlah porsinya. Harga satuan diambil otomatis dari daftar menu booth Anda.
+                Pilih produk yang terjual di warung dan masukkan jumlah porsinya. Harga satuan diambil otomatis dari daftar menu warung Anda.
             </p>
 
             @if ($products->isEmpty())
                 <div class="p-3 rounded border bg-body-tertiary text-center small">
-                    <p class="text-muted-coop mb-2">Anda belum memiliki produk pada booth ini.</p>
+                    <p class="text-muted-coop mb-2">Anda belum memiliki produk pada warung ini.</p>
                     <a href="{{ route('penjual.products.create') }}" class="btn btn-sm btn-coop-primary">
                         + Tambah Produk Terlebih Dahulu
                     </a>
@@ -133,7 +133,7 @@
                             >
                                 @foreach ($paymentMethods as $method)
                                     <option value="{{ $method }}" {{ old('payment_method', 'Tunai') === $method ? 'selected' : '' }}>
-                                        {{ $method }}
+                                        {{ \App\Models\OfflineSale::formatPaymentMethod($method) }}
                                     </option>
                                 @endforeach
                             </select>
@@ -274,7 +274,7 @@
                                 <option value="">Semua</option>
                                 @foreach ($paymentMethods as $method)
                                     <option value="{{ $method }}" {{ $paymentFilter === $method ? 'selected' : '' }}>
-                                        {{ $method }}
+                                        {{ \App\Models\OfflineSale::formatPaymentMethod($method) }}
                                     </option>
                                 @endforeach
                             </select>
@@ -288,7 +288,7 @@
                 <div class="p-5 rounded bg-body-tertiary border text-center">
                     <h3 class="h6 fw-bold mb-1">Belum Ada Catatan Penjualan Offline</h3>
                     <p class="small text-muted-coop mb-0">
-                        Gunakan formulir di sebelah kiri untuk mencatat produk yang terjual secara langsung di booth Anda.
+                        Gunakan formulir di sebelah kiri untuk mencatat produk yang terjual secara langsung di warung Anda.
                     </p>
                 </div>
             @else
@@ -326,7 +326,7 @@
                                     </td>
                                     <td class="small">
                                         <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">
-                                            {{ $sale->payment_method }}
+                                            {{ $sale->paymentMethodLabel() }}
                                         </span>
                                         @if ($sale->customer_name)
                                             <div class="fw-semibold mt-1">{{ $sale->customer_name }}</div>

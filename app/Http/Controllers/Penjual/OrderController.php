@@ -77,7 +77,7 @@ class OrderController extends Controller
         if (! $order->canTransitionTo($newStatus)) {
             return back()->with(
                 'error',
-                'Perubahan status ditolak. Status pesanan harus diperbarui secara berurutan dari Pesanan ke Diproses, lalu ke Siap (Status saat ini: ' . $order->statusLabel() . ').'
+                'Perubahan status ditolak. Status pesanan harus diperbarui secara berurutan dari Pesanan ke Diproses, lalu ke Siap (Status saat ini: '.$order->statusLabel().').'
             );
         }
 
@@ -86,7 +86,7 @@ class OrderController extends Controller
 
         return back()->with(
             'success',
-            'Status pesanan ' . $order->order_code . ' berhasil diperbarui menjadi "' . $order->statusLabel() . '".'
+            'Status pesanan '.$order->order_code.' berhasil diperbarui menjadi "'.$order->statusLabel().'".'
         );
     }
 
@@ -96,7 +96,7 @@ class OrderController extends Controller
     protected function authorizeOrderOwnership(Order $order, Booth $booth): void
     {
         if ((int) $order->booth_id !== (int) $booth->id) {
-            abort(403, 'Akses ditolak. Anda tidak berhak melihat atau mengubah pesanan milik booth penjual lain.');
+            abort(403, 'Akses ditolak. Anda tidak berhak melihat atau mengubah pesanan milik warung penjual lain.');
         }
     }
 
@@ -107,12 +107,12 @@ class OrderController extends Controller
         return Booth::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'name' => 'Booth ' . $user->name,
-                'slug' => Str::slug('booth-' . $user->name . '-' . $user->id),
-                'description' => 'Booth UMKM kuliner anggota Koperasi Universitas Darma Persada.',
+                'name' => 'Warung '.$user->name,
+                'slug' => Str::slug('warung-'.$user->name.'-'.$user->id),
+                'description' => 'Warung UMKM kuliner anggota Koperasi Universitas Darma Persada.',
                 'location' => 'Area Koperasi Kampus UNSADA',
                 'phone' => $user->phone,
-                'payment_info' => 'Tunai saat pengambilan di Booth',
+                'payment_info' => 'Tunai saat pengambilan di Warung',
                 'is_open' => true,
             ]
         );

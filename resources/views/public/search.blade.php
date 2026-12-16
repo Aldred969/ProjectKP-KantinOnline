@@ -129,14 +129,14 @@
 
             <form id="interactiveSearchForm" action="{{ route('products.search') }}" method="GET" novalidate>
                 <div class="mb-3">
-                    <label for="search_q" class="form-label small fw-bold mb-1">Kata Kunci Menu / Booth</label>
+                    <label for="search_q" class="form-label small fw-bold mb-1">Kata Kunci Menu / Warung</label>
                     <input
                         type="search"
                         id="search_q"
                         name="q"
                         value="{{ $search }}"
                         class="form-control form-control-sm"
-                        placeholder="Ketik nama menu atau booth..."
+                        placeholder="Ketik nama menu atau warung..."
                         autocomplete="off"
                     >
                 </div>
@@ -154,9 +154,9 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="search_booth" class="form-label small fw-bold mb-1">Pilih Booth Kantin</label>
+                    <label for="search_booth" class="form-label small fw-bold mb-1">Pilih Warung Kantin</label>
                     <select id="search_booth" name="booth" class="form-select form-select-sm">
-                        <option value="">Semua Booth ({{ $booths->count() }})</option>
+                        <option value="">Semua Warung ({{ $booths->count() }})</option>
                         @foreach ($booths as $b)
                             <option value="{{ $b->slug }}" {{ $selectedBooth === $b->slug ? 'selected' : '' }}>
                                 {{ $b->name }}{{ $b->location ? ' (' . $b->location . ')' : '' }}
