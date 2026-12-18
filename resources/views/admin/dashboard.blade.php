@@ -12,6 +12,9 @@
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('admin.reports.print', request()->query()) }}" target="_blank" class="btn btn-coop-amber">
+            Cetak Rekapitulasi
+        </a>
         <a href="{{ route('admin.users.index') }}" class="btn btn-outline-primary">
             Kelola User
         </a>
@@ -22,6 +25,87 @@
             + Buat Akun User
         </a>
     </div>
+</div>
+
+<!-- Panel Filter Rekapitulasi & Cetak Laporan Penjualan -->
+<div class="card card-coop shadow-sm p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h6 fw-bold mb-0">Filter Rekapitulasi Penjualan Tiap Warung</h2>
+            <p class="small text-muted-coop mb-0">
+                Saring laporan penjualan berdasarkan warung, rentang tanggal, status pesanan, atau jenis transaksi (Online/Offline), lalu cetak laporan sesuai filter.
+            </p>
+        </div>
+        <a href="{{ route('admin.reports.print', request()->query()) }}" target="_blank" class="btn btn-sm btn-coop-amber px-3">
+            Cetak Hasil Filter (PDF / Print)
+        </a>
+    </div>
+
+    <form action="{{ route('admin.dashboard') }}" method="GET" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label for="filter_booth_id" class="form-label small fw-semibold mb-1">Pilih Warung</label>
+            <select id="filter_booth_id" name="booth_id" class="form-select form-select-sm">
+                <option value="0">Semua Warung ({{ $allBooths->count() }})</option>
+                @foreach ($allBooths as $b)
+                    <option value="{{ $b->id }}" {{ (int) $selectedBoothId === (int) $b->id ? 'selected' : '' }}>
+                        {{ $b->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="filter_start_date" class="form-label small fw-semibold mb-1">Dari Tanggal</label>
+            <input
+                type="date"
+                id="filter_start_date"
+                name="start_date"
+                value="{{ $startDate }}"
+                class="form-control form-control-sm"
+            >
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="filter_end_date" class="form-label small fw-semibold mb-1">Sampai Tanggal</label>
+            <input
+                type="date"
+                id="filter_end_date"
+                name="end_date"
+                value="{{ $endDate }}"
+                class="form-control form-control-sm"
+            >
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="filter_sales_type" class="form-label small fw-semibold mb-1">Jenis Penjualan</label>
+            <select id="filter_sales_type" name="sales_type" class="form-select form-select-sm">
+                <option value="all" {{ $salesType === 'all' ? 'selected' : '' }}>Online & Offline</option>
+                <option value="online" {{ $salesType === 'online' ? 'selected' : '' }}>Online (Web)</option>
+                <option value="offline" {{ $salesType === 'offline' ? 'selected' : '' }}>Offline (Manual)</option>
+            </select>
+        </div>
+
+        <div class="col-6 col-md-1">
+            <label for="filter_status" class="form-label small fw-semibold mb-1">Status</label>
+            <select id="filter_status" name="status" class="form-select form-select-sm">
+                <option value="">Semua</option>
+                <option value="pesanan" {{ $statusFilter === 'pesanan' ? 'selected' : '' }}>Pesanan</option>
+                <option value="diproses" {{ $statusFilter === 'diproses' ? 'selected' : '' }}>Diproses</option>
+                <option value="siap" {{ $statusFilter === 'siap' ? 'selected' : '' }}>Siap</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-coop-primary flex-grow-1 justify-content-center">
+                Filter
+            </button>
+            @if ($selectedBoothId > 0 || $startDate !== '' || $endDate !== '' || $statusFilter !== '' || $salesType !== 'all')
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary">
+                    Reset
+                </a>
+            @endif
+        </div>
+    </form>
 </div>
 
 <!-- Kartu Ringkasan Eksekutif Koperasi -->
@@ -87,6 +171,7 @@
                         <th>Rating Outlet</th>
                         <th class="text-end">Penjualan Online</th>
                         <th class="text-end">Penjualan Offline</th>
+                        <th class="text-end">Total Gabungan</th>
                         <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
@@ -124,24 +209,32 @@
                                     <span class="text-muted-coop fst-italic">Belum ada ulasan</span>
                                 @endif
                             </td>
-                            <td class="text-end">
+                            <td class="text-end tabular-nums">
                                 <div class="fw-bold text-success">
-                                    Rp {{ number_format((float) ($booth->total_sales_sum ?? 0), 0, ',', '.') }}
+                                    Rp {{ number_format((float) $booth->filtered_online_sum, 0, ',', '.') }}
                                 </div>
                                 <div class="small text-muted-coop">
                                     Selesai: Rp {{ number_format((float) ($booth->completed_sales_sum ?? 0), 0, ',', '.') }}
                                 </div>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end tabular-nums">
                                 <div class="fw-bold text-primary-emphasis">
-                                    Rp {{ number_format((float) ($booth->offline_sales_sum ?? 0), 0, ',', '.') }}
+                                    Rp {{ number_format((float) $booth->filtered_offline_sum, 0, ',', '.') }}
                                 </div>
                                 <div class="small text-muted-coop">
-                                    {{ $booth->offline_sales_count }} catatan manual
+                                    {{ $salesType === 'online' ? 0 : $booth->offline_sales_count }} catatan manual
+                                </div>
+                            </td>
+                            <td class="text-end tabular-nums">
+                                <div class="fw-bold">
+                                    Rp {{ number_format((float) $booth->combined_sales_sum, 0, ',', '.') }}
                                 </div>
                             </td>
                             <td class="text-end">
-                                <div class="d-inline-flex gap-2">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ route('admin.booths.print', array_merge(['booth' => $booth], array_filter(['start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter, 'sales_type' => $salesType !== 'all' ? $salesType : null]))) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak Laporan Warung">
+                                        Cetak
+                                    </a>
                                     <a href="{{ route('admin.booths.edit', $booth) }}" class="btn btn-sm btn-outline-primary">
                                         Edit Warung
                                     </a>
@@ -170,11 +263,20 @@
 
         <div class="col-lg-7">
             <form action="{{ route('admin.dashboard') }}" method="GET" class="row g-2 justify-content-lg-end">
+                @if ($startDate !== '')
+                    <input type="hidden" name="start_date" value="{{ $startDate }}">
+                @endif
+                @if ($endDate !== '')
+                    <input type="hidden" name="end_date" value="{{ $endDate }}">
+                @endif
+                @if ($salesType !== 'all')
+                    <input type="hidden" name="sales_type" value="{{ $salesType }}">
+                @endif
                 <div class="col-sm-5">
                     <label for="booth_id" class="visually-hidden">Pilih Outlet Warung</label>
                     <select id="booth_id" name="booth_id" class="form-select form-select-sm">
                         <option value="0">Semua Outlet Warung</option>
-                        @foreach ($boothsReport as $b)
+                        @foreach ($allBooths as $b)
                             <option value="{{ $b->id }}" {{ $selectedBoothId === $b->id ? 'selected' : '' }}>
                                 {{ $b->name }}
                             </option>

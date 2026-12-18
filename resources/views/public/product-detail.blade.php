@@ -101,105 +101,146 @@
             @else
                 @if (! auth()->user()->isPembeli())
                     <div class="alert alert-warning border-0 small mb-0">
-                        Anda sedang masuk sebagai <strong>{{ strtoupper(auth()->user()->role) }}</strong>. Fitur pemesanan produk hanya dapat dilakukan menggunakan akun berperannya <strong>Pembeli</strong>.
+                        Anda sedang masuk sebagai <strong>{{ strtoupper(auth()->user()->role) }}</strong>. Fitur pemesanan produk hanya dapat dilakukan menggunakan akun <strong>Pembeli</strong>.
                     </div>
                 @elseif (! $product->canBeOrdered())
                     <div class="alert alert-danger border-0 small mb-0">
                         Maaf, produk ini sedang tidak dapat dipesan karena stok habis atau warung sedang tutup.
                     </div>
                 @else
-                    <form action="{{ route('pembeli.orders.preview') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="booth_id" value="{{ $product->booth_id }}">
+                    @php
+                        $boothDeliveryFee = $product->booth->deliveryFeeAmount();
+                    @endphp
 
-                        <div class="mb-3 p-3 rounded border bg-body-tertiary">
-                            <label for="qty_main" class="form-label fw-semibold mb-1">
-                                Jumlah Porsi "{{ $product->name }}"
-                            </label>
-                            <div class="small text-muted-coop mb-2">
-                                Harga Satuan: Rp {{ number_format((float) $product->price, 0, ',', '.') }} (Maksimal {{ $product->stock }} porsi)
+                    <!-- Langkah Utama: Tambahkan Produk ke Keranjang Belanja Terlebih Dahulu -->
+                    <div class="p-3 rounded border bg-body-tertiary mb-3">
+                        <div class="fw-bold small mb-2">Langkah 1: Tambahkan ke Keranjang Belanja</div>
+                        <form action="{{ route('pembeli.cart.add') }}" method="POST" class="row g-2 align-items-end">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+
+                            <div class="col-5">
+                                <label for="cart_qty_main" class="form-label small text-muted-coop mb-1">Jumlah Porsi</label>
+                                <input
+                                    type="number"
+                                    id="cart_qty_main"
+                                    name="quantity"
+                                    value="1"
+                                    min="1"
+                                    max="{{ $product->stock }}"
+                                    class="form-control tabular-nums"
+                                    required
+                                >
                             </div>
-                            <input
-                                type="number"
-                                id="qty_main"
-                                name="items[{{ $product->id }}]"
-                                value="{{ old('items.' . $product->id, 1) }}"
-                                min="1"
-                                max="{{ $product->stock }}"
-                                class="form-control"
-                                required
-                            >
+                            <div class="col-7 d-grid">
+                                <button type="submit" name="redirect_to" value="cart" class="btn btn-coop-primary justify-content-center">
+                                    + Tambah ke Keranjang
+                                </button>
+                            </div>
+                        </form>
+                        <div class="small text-muted-coop mt-2">
+                            Anda dapat memilah beberapa menu terlebih dahulu di <a href="{{ route('pembeli.cart.index') }}" class="fw-semibold text-decoration-none">Keranjang Belanja</a> sebelum memproses pembayaran.
                         </div>
+                    </div>
 
-                        @if ($otherBoothProducts->isNotEmpty())
-                            <div class="mb-3">
-                                <div class="fw-semibold small mb-2">
-                                    Tambah Menu Lain dari {{ $product->booth->name }} (Opsional):
+                    <details class="border rounded p-3">
+                        <summary class="fw-semibold small" style="cursor: pointer;">
+                            Atau Pesan Langsung Sekarang (Checkout Cepat)
+                        </summary>
+
+                        <form action="{{ route('pembeli.orders.preview') }}" method="POST" class="mt-3">
+                            @csrf
+                            <input type="hidden" name="booth_id" value="{{ $product->booth_id }}">
+
+                            <div class="mb-3 p-3 rounded border bg-body-tertiary">
+                                <label for="qty_main" class="form-label fw-semibold mb-1">
+                                    Jumlah Porsi "{{ $product->name }}"
+                                </label>
+                                <div class="small text-muted-coop mb-2">
+                                    Harga Satuan: Rp {{ number_format((float) $product->price, 0, ',', '.') }} (Maksimal {{ $product->stock }} porsi)
                                 </div>
-                                <div class="border rounded p-2 bg-body-tertiary" style="max-height: 220px; overflow-y: auto;">
-                                    @foreach ($otherBoothProducts as $other)
-                                        <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom last-border-0">
-                                            <div class="small">
-                                                <div class="fw-semibold">{{ $other->name }}</div>
-                                                <div class="text-muted-coop">
-                                                    Rp {{ number_format((float) $other->price, 0, ',', '.') }} • Stok {{ $other->stock }}
+                                <input
+                                    type="number"
+                                    id="qty_main"
+                                    name="items[{{ $product->id }}]"
+                                    value="{{ old('items.' . $product->id, 1) }}"
+                                    min="1"
+                                    max="{{ $product->stock }}"
+                                    class="form-control"
+                                    required
+                                >
+                            </div>
+
+                            @if ($otherBoothProducts->isNotEmpty())
+                                <div class="mb-3">
+                                    <div class="fw-semibold small mb-2">
+                                        Tambah Menu Lain dari {{ $product->booth->name }} (Opsional):
+                                    </div>
+                                    <div class="border rounded p-2 bg-body-tertiary" style="max-height: 220px; overflow-y: auto;">
+                                        @foreach ($otherBoothProducts as $other)
+                                            <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom last-border-0">
+                                                <div class="small">
+                                                    <div class="fw-semibold">{{ $other->name }}</div>
+                                                    <div class="text-muted-coop">
+                                                        Rp {{ number_format((float) $other->price, 0, ',', '.') }} • Stok {{ $other->stock }}
+                                                    </div>
+                                                </div>
+                                                <div style="width: 88px;">
+                                                    <input
+                                                        type="number"
+                                                        name="items[{{ $other->id }}]"
+                                                        value="{{ old('items.' . $other->id, 0) }}"
+                                                        min="0"
+                                                        max="{{ $other->stock }}"
+                                                        class="form-control form-control-sm text-center"
+                                                        aria-label="Jumlah {{ $other->name }}"
+                                                    >
                                                 </div>
                                             </div>
-                                            <div style="width: 88px;">
-                                                <input
-                                                    type="number"
-                                                    name="items[{{ $other->id }}]"
-                                                    value="{{ old('items.' . $other->id, 0) }}"
-                                                    min="0"
-                                                    max="{{ $other->stock }}"
-                                                    class="form-control form-control-sm text-center"
-                                                    aria-label="Jumlah {{ $other->name }}"
-                                                >
-                                            </div>
-                                        </div>
-                                    @endforeach
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="mb-3">
+                                <label for="payment_method" class="form-label fw-semibold small">Metode Pembayaran & Pengambilan</label>
+                                <select id="payment_method" name="payment_method" class="form-select" required>
+                                    <option value="Tunai di Booth" {{ old('payment_method') === 'Tunai di Booth' ? 'selected' : '' }}>
+                                        Tunai Saat Pengambilan di Warung (Tanpa Biaya Tambahan)
+                                    </option>
+                                    <option value="Transfer Manual" {{ old('payment_method') === 'Transfer Manual' ? 'selected' : '' }}>
+                                        Transfer Rekening / QRIS Warung Manual (Tanpa Biaya Tambahan)
+                                    </option>
+                                    <option value="Delivery / Diantarkan" {{ old('payment_method') === 'Delivery / Diantarkan' ? 'selected' : '' }}>
+                                        Delivery / Diantarkan ({{ $boothDeliveryFee > 0 ? '+Rp ' . number_format($boothDeliveryFee, 0, ',', '.') . ' Biaya Pengantaran' : 'Gratis Ongkir' }})
+                                    </option>
+                                </select>
+                                <div class="form-text small">
+                                    Info Warung: {{ $product->booth->payment_info ?: 'Bayar tunai di kasir warung.' }}
+                                    <span class="d-block mt-1 text-warning-emphasis fw-semibold">
+                                        Tarif Delivery Warung ini: {{ $boothDeliveryFee > 0 ? 'Rp ' . number_format($boothDeliveryFee, 0, ',', '.') : 'Gratis Ongkir (Rp 0)' }}.
+                                    </span>
                                 </div>
                             </div>
-                        @endif
 
-                        <div class="mb-3">
-                            <label for="payment_method" class="form-label fw-semibold small">Metode Pembayaran & Pengambilan</label>
-                            <select id="payment_method" name="payment_method" class="form-select" required>
-                                <option value="Tunai di Booth" {{ old('payment_method') === 'Tunai di Booth' ? 'selected' : '' }}>
-                                    Tunai Saat Pengambilan di Warung (Tanpa Biaya Tambahan)
-                                </option>
-                                <option value="Transfer Manual" {{ old('payment_method') === 'Transfer Manual' ? 'selected' : '' }}>
-                                    Transfer Rekening / QRIS Warung Manual (Tanpa Biaya Tambahan)
-                                </option>
-                                <option value="Delivery / Diantarkan" {{ old('payment_method') === 'Delivery / Diantarkan' ? 'selected' : '' }}>
-                                    Delivery / Diantarkan (+Rp 1.500 Biaya Pengantaran)
-                                </option>
-                            </select>
-                            <div class="form-text small">
-                                Info Warung: {{ $product->booth->payment_info ?: 'Bayar tunai di kasir warung.' }}
-                                <span class="d-block mt-1 text-warning-emphasis fw-semibold">
-                                    Catatan: Pilihan Delivery / Diantarkan otomatis menambahkan Rp 1.500 pada total harga pembelian.
-                                </span>
+                            <div class="mb-3">
+                                <label for="notes" class="form-label fw-semibold small">Catatan Pesanan / Lokasi Pengantaran (Opsional)</label>
+                                <textarea
+                                    id="notes"
+                                    name="notes"
+                                    rows="2"
+                                    class="form-control"
+                                    placeholder="Contoh: Sambal dipisah, atau cantumkan gedung/ruangan jika memilih Delivery..."
+                                >{{ old('notes') }}</textarea>
                             </div>
-                        </div>
 
-                        <div class="mb-3">
-                            <label for="notes" class="form-label fw-semibold small">Catatan Pesanan / Lokasi Pengantaran (Opsional)</label>
-                            <textarea
-                                id="notes"
-                                name="notes"
-                                rows="2"
-                                class="form-control"
-                                placeholder="Contoh: Sambal dipisah, atau cantumkan gedung/ruangan jika memilih Delivery..."
-                            >{{ old('notes') }}</textarea>
-                        </div>
-
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-coop-amber justify-content-center">
-                                Tampilkan Ringkasan Pesanan
-                            </button>
-                        </div>
-                    </form>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-coop-amber justify-content-center">
+                                    Lanjut ke Pembayaran Langsung
+                                </button>
+                            </div>
+                        </form>
+                    </details>
                 @endif
             @endguest
         </div>

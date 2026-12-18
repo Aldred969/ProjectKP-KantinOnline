@@ -967,6 +967,16 @@
                                                 </svg>
                                                 Pratinjau
                                             </button>
+                                            @if (auth()->check() && auth()->user()->isPembeli() && $isProductOrderable)
+                                                <form action="{{ route('pembeli.cart.add') }}" method="POST" class="d-inline m-0">
+                                                    @csrf
+                                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                                    <input type="hidden" name="quantity" value="1">
+                                                    <button type="submit" class="btn btn-sm btn-coop-amber px-2" title="Tambah 1 porsi ke Keranjang" aria-label="Tambah {{ $product->name }} ke keranjang">
+                                                        + Keranjang
+                                                    </button>
+                                                </form>
+                                            @endif
                                             <a href="{{ route('products.show', $product->slug) }}" class="btn btn-sm btn-coop-primary flex-grow-1 justify-content-center">
                                                 Detail & Pesan
                                             </a>

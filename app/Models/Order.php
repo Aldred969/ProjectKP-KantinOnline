@@ -67,9 +67,17 @@ class Order extends Model
         return self::formatPaymentMethod($this->payment_method);
     }
 
-    public static function resolveDeliveryFee(string $paymentMethod): float
+    public static function resolveDeliveryFee(string $paymentMethod, ?Booth $booth = null): float
     {
-        return $paymentMethod === self::PAYMENT_DELIVERY ? self::DELIVERY_FEE : 0.0;
+        if ($paymentMethod !== self::PAYMENT_DELIVERY) {
+            return 0.0;
+        }
+
+        if ($booth !== null) {
+            return $booth->deliveryFeeAmount();
+        }
+
+        return self::DELIVERY_FEE;
     }
 
     public function isDelivery(): bool
@@ -115,6 +123,11 @@ class Order extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class);
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(OrderNotification::class);
     }
 
     public function statusLabel(): string

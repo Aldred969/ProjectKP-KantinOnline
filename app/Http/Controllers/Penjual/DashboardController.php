@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Penjual;
 use App\Http\Controllers\Controller;
 use App\Models\Booth;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -58,6 +59,25 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $allowedTypes = OrderNotification::allowedTypesForContext(OrderNotification::CONTEXT_PENJUAL);
+
+        $notifications = OrderNotification::query()
+            ->with('order')
+            ->where('user_id', $user->id)
+            ->where('role_context', OrderNotification::CONTEXT_PENJUAL)
+            ->whereIn('order_status', $allowedTypes)
+            ->latest()
+            ->latest('id')
+            ->take(12)
+            ->get();
+
+        $unreadNotificationsCount = OrderNotification::query()
+            ->where('user_id', $user->id)
+            ->where('role_context', OrderNotification::CONTEXT_PENJUAL)
+            ->whereIn('order_status', $allowedTypes)
+            ->where('is_read', false)
+            ->count();
+
         return view('penjual.dashboard', [
             'booth' => $booth,
             'totalProducts' => $totalProducts,
@@ -71,6 +91,8 @@ class DashboardController extends Controller
             'totalRevenueOffline' => $totalRevenueOffline,
             'recentOrders' => $recentOrders,
             'recentOfflineSales' => $recentOfflineSales,
+            'notifications' => $notifications,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
         ]);
     }
 }

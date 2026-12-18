@@ -161,7 +161,29 @@
                                     @endif
                                 </div>
 
-                                <div class="col-12">
+                                <div class="col-md-5">
+                                    <label for="delivery_fee" class="form-label fw-semibold">Tarif Delivery / Pengantaran (Rp)</label>
+                                    <input
+                                        type="number"
+                                        id="delivery_fee"
+                                        name="delivery_fee"
+                                        min="0"
+                                        max="100000"
+                                        step="500"
+                                        value="{{ old('delivery_fee', (int) $booth->deliveryFeeAmount()) }}"
+                                        class="form-control @error('delivery_fee') is-invalid @enderror"
+                                        placeholder="Contoh: 1500"
+                                        required
+                                    >
+                                    @error('delivery_fee')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">
+                                        Tarif pengantaran warung ini (isi 0 jika gratis ongkir).
+                                    </div>
+                                </div>
+
+                                <div class="col-md-7">
                                     <label for="payment_info" class="form-label fw-semibold">Keterangan / Instruksi Pembayaran</label>
                                     <input
                                         type="text"

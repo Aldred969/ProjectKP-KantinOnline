@@ -56,7 +56,13 @@
                     <div class="text-muted-coop">Kontak / WhatsApp Warung</div>
                     <div class="fw-semibold">{{ $booth->phone ?: ($booth->user->phone ?? '-') }}</div>
                 </div>
-                <div class="col-12">
+                <div class="col-sm-6">
+                    <div class="text-muted-coop">Tarif Pengantaran (Delivery)</div>
+                    <div class="fw-semibold tabular-nums">
+                        {{ $booth->deliveryFeeAmount() > 0 ? 'Rp ' . number_format($booth->deliveryFeeAmount(), 0, ',', '.') : 'Gratis Ongkir (Rp 0)' }}
+                    </div>
+                </div>
+                <div class="col-sm-6">
                     <div class="text-muted-coop">Informasi Pembayaran Manual yang Diterima</div>
                     <div class="fw-semibold">{{ $booth->payment_info ?: 'Tunai saat pengambilan pesanan di Warung' }}</div>
                 </div>
@@ -141,9 +147,21 @@
                                 @endif
                             </div>
 
-                            <a href="{{ route('products.show', $product->slug) }}" class="btn btn-sm btn-coop-primary w-100 justify-content-center">
-                                Lihat Detail & Pesan
-                            </a>
+                            <div class="d-flex gap-2">
+                                @if (auth()->check() && auth()->user()->isPembeli() && $product->is_available && $product->stock > 0 && $booth->is_open)
+                                    <form action="{{ route('pembeli.cart.add') }}" method="POST" class="flex-shrink-0">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-sm btn-coop-amber px-2" title="Tambah ke Keranjang">
+                                            + Keranjang
+                                        </button>
+                                    </form>
+                                @endif
+                                <a href="{{ route('products.show', $product->slug) }}" class="btn btn-sm btn-coop-primary flex-grow-1 justify-content-center">
+                                    Detail
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

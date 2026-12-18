@@ -18,6 +18,7 @@ class Booth extends Model
         'location',
         'phone',
         'payment_info',
+        'delivery_fee',
         'bank_account',
         'qris_image',
         'is_open',
@@ -26,13 +27,24 @@ class Booth extends Model
     protected function casts(): array
     {
         return [
+            'delivery_fee' => 'decimal:2',
             'is_open' => 'boolean',
         ];
+    }
+
+    public function deliveryFeeAmount(): float
+    {
+        return max(0.0, (float) ($this->delivery_fee ?? Order::DELIVERY_FEE));
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function penjualProfile(): BelongsTo
+    {
+        return $this->belongsTo(Penjual::class, 'user_id', 'user_id');
     }
 
     public function products(): HasMany

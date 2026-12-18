@@ -11,6 +11,7 @@ use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -20,49 +21,159 @@ class MonitoringController extends Controller
 {
     /**
      * Menampilkan Dashboard Monitoring Kepala Koperasi UMKM:
-     * Rekapitulasi penjualan tiap outlet/booth, statistik transaksi, dan daftar pesanan seluruh booth.
+     * Rekapitulasi penjualan tiap warung dengan filter (warung, rentang tanggal, status, jenis penjualan),
+     * tombol cetak rekapitulasi, dan daftar transaksi.
      */
     public function index(Request $request): View
     {
-        $selectedBoothId = (int) $request->query('booth_id', 0);
+        $report = $this->buildSalesReportData($request, false);
+
+        return view('admin.dashboard', $report);
+    }
+
+    /**
+     * Menampilkan halaman Cetak Rekapitulasi Penjualan Tiap Warung (siap print / simpan PDF)
+     * sesuai filter aktif (warung, periode tanggal, status pesanan, jenis penjualan).
+     */
+    public function printReport(Request $request): View
+    {
+        $report = $this->buildSalesReportData($request, true);
+        $report['printedBy'] = Auth::user();
+        $report['printedAt'] = now();
+        $report['reportTitle'] = $report['selectedBooth']
+            ? 'Laporan Rekapitulasi Penjualan Warung: '.$report['selectedBooth']->name
+            : 'Laporan Rekapitulasi Penjualan Seluruh Warung UMKM';
+
+        return view('admin.reports.print', $report);
+    }
+
+    /**
+     * Menampilkan halaman Cetak Rekapitulasi khusus untuk 1 Warung tertentu.
+     */
+    public function printBooth(Request $request, Booth $booth): View
+    {
+        $report = $this->buildSalesReportData($request, true, $booth);
+        $report['printedBy'] = Auth::user();
+        $report['printedAt'] = now();
+        $report['reportTitle'] = 'Laporan Rekapitulasi Penjualan Warung: '.$booth->name;
+
+        return view('admin.reports.print', $report);
+    }
+
+    /**
+     * Logika bersama untuk menyusun data rekapitulasi penjualan terfilter (dashboard maupun cetak).
+     *
+     * @return array<string, mixed>
+     */
+    protected function buildSalesReportData(Request $request, bool $forPrint = false, ?Booth $forcedBooth = null): array
+    {
+        $selectedBoothId = $forcedBooth
+            ? (int) $forcedBooth->id
+            : (int) $request->query('booth_id', 0);
+
         $statusFilter = trim((string) $request->query('status', ''));
+        if (! in_array($statusFilter, [Order::STATUS_PESANAN, Order::STATUS_DIPROSES, Order::STATUS_SIAP], true)) {
+            $statusFilter = '';
+        }
 
-        // Statistik Global Seluruh Outlet Koperasi
-        $totalBooths = Booth::count();
-        $openBooths = Booth::where('is_open', true)->count();
-        $totalProducts = Product::count();
+        $salesType = trim((string) $request->query('sales_type', 'all'));
+        if (! in_array($salesType, ['all', 'online', 'offline'], true)) {
+            $salesType = 'all';
+        }
 
-        $totalOrders = Order::count();
-        $countPesanan = Order::where('status', Order::STATUS_PESANAN)->count();
-        $countDiproses = Order::where('status', Order::STATUS_DIPROSES)->count();
-        $countSiap = Order::where('status', Order::STATUS_SIAP)->count();
+        $startDate = trim((string) $request->query('start_date', ''));
+        $endDate = trim((string) $request->query('end_date', ''));
 
-        $totalOmzetAll = (float) Order::sum('total_price');
-        $totalOmzetCompleted = (float) Order::where('status', Order::STATUS_SIAP)->sum('total_price');
+        if ($startDate !== '' && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)) {
+            $startDate = '';
+        }
+        if ($endDate !== '' && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
+            $endDate = '';
+        }
+        if ($startDate !== '' && $endDate !== '' && $startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
 
-        // Statistik Global Penjualan Offline (Terpisah dari Online)
-        $totalOfflineCount = OfflineSale::count();
-        $totalOfflineOmzet = (float) OfflineSale::sum('total_price');
+        $allBooths = Booth::query()->with('user')->orderBy('name')->get();
+        $selectedBooth = $forcedBooth ?? ($selectedBoothId > 0 ? $allBooths->firstWhere('id', $selectedBoothId) : null);
 
-        // Rekapitulasi Kinerja & Penjualan per Outlet / Booth (Online vs Offline Terpisah)
-        $boothsReport = Booth::query()
+        $applyOrderFilters = function ($query) use ($statusFilter, $startDate, $endDate) {
+            if ($statusFilter !== '') {
+                $query->where('status', $statusFilter);
+            }
+            if ($startDate !== '') {
+                $query->whereDate('ordered_at', '>=', $startDate);
+            }
+            if ($endDate !== '') {
+                $query->whereDate('ordered_at', '<=', $endDate);
+            }
+        };
+
+        $applyOfflineFilters = function ($query) use ($startDate, $endDate) {
+            if ($startDate !== '') {
+                $query->whereDate('sold_at', '>=', $startDate);
+            }
+            if ($endDate !== '') {
+                $query->whereDate('sold_at', '<=', $endDate);
+            }
+        };
+
+        // Rekapitulasi Kinerja & Penjualan per Warung sesuai filter aktif
+        $boothsQuery = Booth::query()
             ->with('user')
             ->withCount([
                 'products',
-                'orders as total_orders_count',
-                'orders as pesanan_orders_count' => fn ($q) => $q->where('status', Order::STATUS_PESANAN),
-                'orders as diproses_orders_count' => fn ($q) => $q->where('status', Order::STATUS_DIPROSES),
-                'orders as siap_orders_count' => fn ($q) => $q->where('status', Order::STATUS_SIAP),
-                'offlineSales as offline_sales_count',
+                'orders as total_orders_count' => fn ($q) => $applyOrderFilters($q),
+                'orders as pesanan_orders_count' => function ($q) use ($startDate, $endDate) {
+                    $q->where('status', Order::STATUS_PESANAN);
+                    if ($startDate !== '') {
+                        $q->whereDate('ordered_at', '>=', $startDate);
+                    }
+                    if ($endDate !== '') {
+                        $q->whereDate('ordered_at', '<=', $endDate);
+                    }
+                },
+                'orders as diproses_orders_count' => function ($q) use ($startDate, $endDate) {
+                    $q->where('status', Order::STATUS_DIPROSES);
+                    if ($startDate !== '') {
+                        $q->whereDate('ordered_at', '>=', $startDate);
+                    }
+                    if ($endDate !== '') {
+                        $q->whereDate('ordered_at', '<=', $endDate);
+                    }
+                },
+                'orders as siap_orders_count' => function ($q) use ($startDate, $endDate) {
+                    $q->where('status', Order::STATUS_SIAP);
+                    if ($startDate !== '') {
+                        $q->whereDate('ordered_at', '>=', $startDate);
+                    }
+                    if ($endDate !== '') {
+                        $q->whereDate('ordered_at', '<=', $endDate);
+                    }
+                },
+                'offlineSales as offline_sales_count' => fn ($q) => $applyOfflineFilters($q),
             ])
-            ->withSum('orders as total_sales_sum', 'total_price')
+            ->withSum(['orders as total_sales_sum' => fn ($q) => $applyOrderFilters($q)], 'total_price')
             ->withSum([
-                'orders as completed_sales_sum' => fn ($q) => $q->where('status', Order::STATUS_SIAP),
+                'orders as completed_sales_sum' => function ($q) use ($startDate, $endDate) {
+                    $q->where('status', Order::STATUS_SIAP);
+                    if ($startDate !== '') {
+                        $q->whereDate('ordered_at', '>=', $startDate);
+                    }
+                    if ($endDate !== '') {
+                        $q->whereDate('ordered_at', '<=', $endDate);
+                    }
+                },
             ], 'total_price')
-            ->withSum('offlineSales as offline_sales_sum', 'total_price')
-            ->orderByDesc('total_sales_sum')
+            ->withSum(['offlineSales as offline_sales_sum' => fn ($q) => $applyOfflineFilters($q)], 'total_price');
+
+        if ($selectedBoothId > 0) {
+            $boothsQuery->where('id', $selectedBoothId);
+        }
+
+        $boothsReport = $boothsQuery
             ->get()
-            ->map(function (Booth $booth) {
+            ->map(function (Booth $booth) use ($salesType) {
                 $avgRating = Rating::query()
                     ->whereHas('product', fn ($q) => $q->withTrashed()->where('booth_id', $booth->id))
                     ->avg('stars');
@@ -71,30 +182,79 @@ class MonitoringController extends Controller
                     ->whereHas('product', fn ($q) => $q->withTrashed()->where('booth_id', $booth->id))
                     ->count();
 
+                $onlineSum = (float) ($booth->total_sales_sum ?? 0);
+                $offlineSum = (float) ($booth->offline_sales_sum ?? 0);
+
                 $booth->avg_rating = $avgRating ? (float) $avgRating : null;
                 $booth->rating_count = $ratingCount;
+                $booth->filtered_online_sum = $salesType === 'offline' ? 0.0 : $onlineSum;
+                $booth->filtered_offline_sum = $salesType === 'online' ? 0.0 : $offlineSum;
+                $booth->combined_sales_sum = $booth->filtered_online_sum + $booth->filtered_offline_sum;
 
                 return $booth;
-            });
+            })
+            ->sortByDesc('combined_sales_sum')
+            ->values();
 
-        // Daftar Transaksi Lintas Booth dengan Filter
+        // Statistik ringkasan sesuai filter aktif
+        $totalBooths = $boothsReport->count();
+        $openBooths = $boothsReport->where('is_open', true)->count();
+        $totalProducts = (int) $boothsReport->sum('products_count');
+
+        $totalOrders = $salesType === 'offline' ? 0 : (int) $boothsReport->sum('total_orders_count');
+        $countPesanan = $salesType === 'offline' ? 0 : (int) $boothsReport->sum('pesanan_orders_count');
+        $countDiproses = $salesType === 'offline' ? 0 : (int) $boothsReport->sum('diproses_orders_count');
+        $countSiap = $salesType === 'offline' ? 0 : (int) $boothsReport->sum('siap_orders_count');
+
+        $totalOmzetAll = (float) $boothsReport->sum('filtered_online_sum');
+        $totalOmzetCompleted = $salesType === 'offline' ? 0.0 : (float) $boothsReport->sum(fn (Booth $b) => (float) ($b->completed_sales_sum ?? 0));
+
+        $totalOfflineCount = $salesType === 'online' ? 0 : (int) $boothsReport->sum('offline_sales_count');
+        $totalOfflineOmzet = (float) $boothsReport->sum('filtered_offline_sum');
+        $totalCombinedOmzet = $totalOmzetAll + $totalOfflineOmzet;
+
+        // Query transaksi online terfilter
         $ordersQuery = Order::query()
             ->with(['user', 'booth', 'details.product']);
 
         if ($selectedBoothId > 0) {
             $ordersQuery->where('booth_id', $selectedBoothId);
         }
+        $applyOrderFilters($ordersQuery);
 
-        if (in_array($statusFilter, [Order::STATUS_PESANAN, Order::STATUS_DIPROSES, Order::STATUS_SIAP], true)) {
-            $ordersQuery->where('status', $statusFilter);
+        // Query penjualan offline terfilter
+        $offlineQuery = OfflineSale::query()
+            ->with(['booth', 'product']);
+
+        if ($selectedBoothId > 0) {
+            $offlineQuery->where('booth_id', $selectedBoothId);
+        }
+        $applyOfflineFilters($offlineQuery);
+
+        if ($forPrint) {
+            $orders = $salesType === 'offline'
+                ? collect()
+                : $ordersQuery->latest('ordered_at')->get();
+
+            $offlineSales = $salesType === 'online'
+                ? collect()
+                : $offlineQuery->latest('sold_at')->latest('id')->get();
+        } else {
+            $orders = $ordersQuery
+                ->latest('ordered_at')
+                ->paginate(10)
+                ->withQueryString();
+
+            $offlineSales = $offlineQuery
+                ->latest('sold_at')
+                ->latest('id')
+                ->take(10)
+                ->get();
         }
 
-        $orders = $ordersQuery
-            ->latest('ordered_at')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.dashboard', [
+        return [
+            'allBooths' => $allBooths,
+            'selectedBooth' => $selectedBooth,
             'totalBooths' => $totalBooths,
             'openBooths' => $openBooths,
             'totalProducts' => $totalProducts,
@@ -106,11 +266,16 @@ class MonitoringController extends Controller
             'totalOmzetCompleted' => $totalOmzetCompleted,
             'totalOfflineCount' => $totalOfflineCount,
             'totalOfflineOmzet' => $totalOfflineOmzet,
+            'totalCombinedOmzet' => $totalCombinedOmzet,
             'boothsReport' => $boothsReport,
             'orders' => $orders,
+            'offlineSales' => $offlineSales,
             'selectedBoothId' => $selectedBoothId,
             'statusFilter' => $statusFilter,
-        ]);
+            'salesType' => $salesType,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+        ];
     }
 
     /**

@@ -7,7 +7,9 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\Pembeli\CartController as PembeliCartController;
 use App\Http\Controllers\Pembeli\DashboardController as PembeliDashboardController;
 use App\Http\Controllers\Pembeli\OrderController as PembeliOrderController;
 use App\Http\Controllers\Pembeli\ProfileController as PembeliProfileController;
@@ -56,6 +58,13 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// Notifikasi Pesanan Interaktif (Polling & Tandai Dibaca untuk Pembeli dan Penjual)
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications/poll', [NotificationController::class, 'poll'])->name('notifications.poll');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -112,6 +121,13 @@ Route::prefix('pembeli')
         Route::put('/profile', [PembeliProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [PembeliProfileController::class, 'updatePassword'])->name('profile.password');
 
+        // Keranjang Belanja (Pilah Produk Sebelum Checkout Pembayaran)
+        Route::get('/cart', [PembeliCartController::class, 'index'])->name('cart.index');
+        Route::post('/cart/add', [PembeliCartController::class, 'add'])->name('cart.add');
+        Route::patch('/cart/{cartItem}', [PembeliCartController::class, 'update'])->name('cart.update');
+        Route::delete('/cart/{cartItem}', [PembeliCartController::class, 'destroy'])->name('cart.destroy');
+        Route::post('/cart/checkout', [PembeliCartController::class, 'checkout'])->name('cart.checkout');
+
         // Ringkasan Pemesanan (Checkout), Simpan Pesanan, & Riwayat Pesanan Saya
         Route::post('/orders/preview', [PembeliOrderController::class, 'preview'])->name('orders.preview');
         Route::get('/orders/preview', [PembeliOrderController::class, 'showPreview'])->name('orders.preview.show');
@@ -135,7 +151,9 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
         Route::get('/dashboard', [MonitoringController::class, 'index'])->name('dashboard');
+        Route::get('/reports/print', [MonitoringController::class, 'printReport'])->name('reports.print');
         Route::get('/booths/{booth}', [MonitoringController::class, 'showBooth'])->name('booths.show');
+        Route::get('/booths/{booth}/print', [MonitoringController::class, 'printBooth'])->name('booths.print');
 
         // Pengaturan / Edit Profil Warung oleh Kepala Koperasi UMKM (Admin)
         Route::get('/booths/{booth}/edit', [AdminBoothController::class, 'edit'])->name('booths.edit');

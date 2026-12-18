@@ -46,8 +46,11 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop shadow-sm p-3 h-100">
             <div class="small text-muted-coop mb-1">Status Pesanan Online (Web)</div>
-            <div class="h3 fw-bold text-warning-emphasis mb-1">{{ $countPesananBaru }} Baru</div>
-            <div class="small text-muted-coop">{{ $countDiproses }} diproses • {{ $countSiap }} siap diambil</div>
+            <div class="h3 fw-bold text-warning-emphasis mb-1" data-live-stat="pesanan" data-live-suffix=" Baru">{{ $countPesananBaru }} Baru</div>
+            <div class="small text-muted-coop">
+                <span data-live-stat="diproses">{{ $countDiproses }}</span> diproses •
+                <span data-live-stat="siap">{{ $countSiap }}</span> siap diambil
+            </div>
         </div>
     </div>
 
@@ -67,6 +70,13 @@
         </div>
     </div>
 </div>
+
+<!-- Panel Notifikasi Pesanan Masuk & Perubahan Status Penjual -->
+@include('partials.order-notifications-panel', [
+    'context' => \App\Models\OrderNotification::CONTEXT_PENJUAL,
+    'notifications' => $notifications ?? collect(),
+    'unreadNotificationsCount' => $unreadNotificationsCount ?? 0,
+])
 
 <!-- Bagian 1: Daftar 5 Pesanan Masuk Online Terbaru -->
 <div class="card card-coop shadow-sm p-4 mb-4">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pembeli;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use App\Models\Product;
 use App\Models\Rating;
 use Illuminate\Http\RedirectResponse;
@@ -65,13 +66,16 @@ class RatingController extends Controller
             'comment.max' => 'Komentar ulasan maksimal 1000 karakter.',
         ]);
 
-        Rating::create([
+        $rating = Rating::create([
             'order_id' => $order->id,
             'product_id' => $product->id,
             'user_id' => Auth::id(),
             'stars' => (int) $validated['stars'],
             'comment' => $validated['comment'] ? trim($validated['comment']) : null,
         ]);
+
+        // Kirim notifikasi pemberian rating & ulasan kepada Penjual pemilik warung
+        OrderNotification::notifyRatingReceived($rating);
 
         return redirect()
             ->route('pembeli.orders.show', $order)

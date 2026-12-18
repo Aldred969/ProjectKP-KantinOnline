@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Pembeli;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booth;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\OrderNotification;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,6 +98,7 @@ class OrderController extends Controller
                 'product_id' => $product->id,
                 'name' => $product->name,
                 'slug' => $product->slug,
+                'photo_url' => $product->photoUrl(),
                 'quantity' => $qty,
                 'unit_price' => $unitPrice,
                 'subtotal' => $subtotal,
@@ -103,12 +106,13 @@ class OrderController extends Controller
             ];
         }
 
-        // Tambahkan biaya pengantaran Rp 1.500 apabila memilih Delivery / Diantarkan
-        $deliveryFee = Order::resolveDeliveryFee($validated['payment_method']);
+        // Hitung biaya pengantaran sesuai tarif delivery masing-masing warung
+        $deliveryFee = Order::resolveDeliveryFee($validated['payment_method'], $booth);
         $calculatedTotal = $productsSubtotal + $deliveryFee;
 
         $request->session()->put('order_preview', [
             'booth_id' => $booth->id,
+            'from_cart' => false,
             'payment_method' => $validated['payment_method'],
             'notes' => $validated['notes'] ?? null,
             'items' => $summaryItems,
@@ -234,8 +238,8 @@ class OrderController extends Controller
                     ];
                 }
 
-                // Hitung biaya delivery di sisi server (+Rp 1.500 jika Delivery / Diantarkan)
-                $deliveryFee = Order::resolveDeliveryFee($validated['payment_method']);
+                // Hitung biaya delivery di sisi server berdasarkan tarif delivery warung yang dipilih
+                $deliveryFee = Order::resolveDeliveryFee($validated['payment_method'], $booth);
                 $trustedTotalPrice = $productsSubtotal + $deliveryFee;
 
                 $orderCode = $this->generateUniqueOrderCode();
@@ -266,6 +270,12 @@ class OrderController extends Controller
                     $detailItem['product']->decrement('stock', $detailItem['quantity']);
                 }
 
+                // Hapus produk yang baru saja di-checkout dari keranjang belanja pengguna
+                CartItem::where('user_id', Auth::id())
+                    ->where('booth_id', $booth->id)
+                    ->whereIn('product_id', $requestedItems->keys()->all())
+                    ->delete();
+
                 return $newOrder;
             });
         } catch (ValidationException $e) {
@@ -274,10 +284,13 @@ class OrderController extends Controller
             }
 
             return redirect()
-                ->route('home')
+                ->route('pembeli.cart.index')
                 ->withErrors($e->errors())
                 ->with('error', collect($e->errors())->flatten()->first() ?? 'Gagal memproses pesanan.');
         }
+
+        // Kirim notifikasi interaktif pesanan baru ke dashboard Penjual dan Pembeli
+        OrderNotification::notifyOrderCreated($order);
 
         $request->session()->forget('order_preview');
 

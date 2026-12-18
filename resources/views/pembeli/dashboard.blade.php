@@ -265,6 +265,9 @@
         </div>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('pembeli.cart.index') }}" class="btn btn-coop-amber px-3">
+            Keranjang Belanja
+        </a>
         <a href="{{ route('home') }}" class="btn btn-coop-primary px-3">
             Jelajahi Produk & Pesan Menu
         </a>
@@ -290,7 +293,7 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop buyer-stat-card stat-pesanan shadow-sm p-3 h-100">
             <div class="small text-muted-coop mb-1">Status: Pesanan Baru</div>
-            <div class="h3 fw-bold text-warning-emphasis tabular-nums mb-1">{{ $countPesanan }}</div>
+            <div class="h3 fw-bold text-warning-emphasis tabular-nums mb-1" data-live-stat="pesanan">{{ $countPesanan }}</div>
             <div class="small text-muted-coop">Menunggu diproses penjual</div>
         </div>
     </div>
@@ -298,7 +301,7 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop buyer-stat-card stat-diproses shadow-sm p-3 h-100">
             <div class="small text-muted-coop mb-1">Status: Sedang Diproses</div>
-            <div class="h3 fw-bold text-info-emphasis tabular-nums mb-1">{{ $countDiproses }}</div>
+            <div class="h3 fw-bold text-info-emphasis tabular-nums mb-1" data-live-stat="diproses">{{ $countDiproses }}</div>
             <div class="small text-muted-coop">Sedang disiapkan oleh Warung</div>
         </div>
     </div>
@@ -306,11 +309,18 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card card-coop buyer-stat-card stat-siap shadow-sm p-3 h-100">
             <div class="small text-muted-coop mb-1">Status: Siap Diambil/Diantarkan</div>
-            <div class="h3 fw-bold text-success tabular-nums mb-1">{{ $countSiap }}</div>
+            <div class="h3 fw-bold text-success tabular-nums mb-1" data-live-stat="siap">{{ $countSiap }}</div>
             <div class="small text-success fw-semibold">Selesai & diberi rating</div>
         </div>
     </div>
 </div>
+
+<!-- Panel Notifikasi Pesanan Interaktif Pembeli -->
+@include('partials.order-notifications-panel', [
+    'context' => \App\Models\OrderNotification::CONTEXT_PEMBELI,
+    'notifications' => $notifications ?? collect(),
+    'unreadNotificationsCount' => $unreadNotificationsCount ?? 0,
+])
 
 <!-- Bagian Pesanan Saya dalam Bentuk Kartu per Pesanan -->
 <section aria-labelledby="heading-recent-orders">

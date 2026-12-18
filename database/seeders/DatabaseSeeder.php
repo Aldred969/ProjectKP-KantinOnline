@@ -11,8 +11,10 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
-     * Hanya menyiapkan akun Admin (Kepala Koperasi UMKM) dan 3 kategori produk kantin.
-     * Akun Penjual/Outlet dibuat oleh Kepala Koperasi, sedangkan akun Pembeli mendaftar mandiri.
+     * Menyiapkan:
+     * 1. Akun Admin Kepala Koperasi UMKM,
+     * 2. Sinkronisasi tabel relasi role terpisah (admins, penjuals, pembelis),
+     * 3. 3 kategori utama kantin kampus.
      */
     public function run(): void
     {
@@ -27,6 +29,11 @@ class DatabaseSeeder extends Seeder
                 'address' => 'Gedung Koperasi & IJK Universitas Darma Persada, Jakarta Timur',
             ]
         );
+
+        // Sinkronkan seluruh akun yang ada ke tabel relasi role masing-masing (admins, penjuals, pembelis)
+        User::query()->each(function (User $user): void {
+            $user->syncRoleProfile();
+        });
 
         // 2. Tiga Kategori Produk Kantin Utama
         $categories = [

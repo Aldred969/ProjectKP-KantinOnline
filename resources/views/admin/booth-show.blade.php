@@ -14,6 +14,9 @@
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('admin.booths.print', $booth) }}" target="_blank" class="btn btn-coop-amber">
+            Cetak Rekapitulasi Warung
+        </a>
         <a href="{{ route('admin.booths.edit', $booth) }}" class="btn btn-coop-primary">
             Edit Profil Warung
         </a>

@@ -40,6 +40,7 @@ class BoothController extends Controller
             'phone' => ['required', 'string', 'max:25'],
             'bank_account' => ['nullable', 'string', 'max:180'],
             'payment_info' => ['required', 'string', 'max:255'],
+            'delivery_fee' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'is_open' => ['nullable', 'boolean'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -51,6 +52,10 @@ class BoothController extends Controller
             'phone.required' => 'Nomor kontak warung wajib diisi.',
             'bank_account.max' => 'Nomor rekening pembayaran maksimal 180 karakter.',
             'payment_info.required' => 'Informasi metode pembayaran manual wajib diisi.',
+            'delivery_fee.required' => 'Tarif pengantaran (delivery) wajib diisi (isi 0 jika gratis ongkir).',
+            'delivery_fee.numeric' => 'Tarif pengantaran harus berupa angka rupiah.',
+            'delivery_fee.min' => 'Tarif pengantaran minimal Rp 0.',
+            'delivery_fee.max' => 'Tarif pengantaran maksimal Rp 100.000.',
             'photo.image' => 'File foto warung yang diunggah harus berupa gambar.',
             'photo.mimes' => 'Format foto warung harus JPG, JPEG, PNG, atau WEBP.',
             'photo.max' => 'Ukuran file foto warung maksimal 2 MB (2048 KB).',
@@ -99,6 +104,9 @@ class BoothController extends Controller
             $booth->phone = $cleanPhone;
             $booth->bank_account = ! empty($validated['bank_account']) ? trim((string) $validated['bank_account']) : null;
             $booth->payment_info = trim((string) $validated['payment_info']);
+            if (array_key_exists('delivery_fee', $validated) && $validated['delivery_fee'] !== null) {
+                $booth->delivery_fee = (float) $validated['delivery_fee'];
+            }
             $booth->is_open = $request->boolean('is_open');
             $booth->save();
 

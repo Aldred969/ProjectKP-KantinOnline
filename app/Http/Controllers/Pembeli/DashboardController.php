@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Pembeli;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
-     * Menampilkan halaman akun & dashboard ringkasan pesanan milik pembeli.
+     * Menampilkan halaman akun & dashboard ringkasan pesanan milik pembeli beserta notifikasi status interaktif.
      */
     public function index(): View
     {
@@ -27,6 +28,25 @@ class DashboardController extends Controller
             ->take(12)
             ->get();
 
+        $allowedTypes = OrderNotification::allowedTypesForContext(OrderNotification::CONTEXT_PEMBELI);
+
+        $notifications = OrderNotification::query()
+            ->with('order')
+            ->where('user_id', $user->id)
+            ->where('role_context', OrderNotification::CONTEXT_PEMBELI)
+            ->whereIn('order_status', $allowedTypes)
+            ->latest()
+            ->latest('id')
+            ->take(12)
+            ->get();
+
+        $unreadNotificationsCount = OrderNotification::query()
+            ->where('user_id', $user->id)
+            ->where('role_context', OrderNotification::CONTEXT_PEMBELI)
+            ->whereIn('order_status', $allowedTypes)
+            ->where('is_read', false)
+            ->count();
+
         return view('pembeli.dashboard', [
             'user' => $user,
             'totalOrders' => $totalOrders,
@@ -34,6 +54,8 @@ class DashboardController extends Controller
             'countDiproses' => $countDiproses,
             'countSiap' => $countSiap,
             'recentOrders' => $recentOrders,
+            'notifications' => $notifications,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
         ]);
     }
 }

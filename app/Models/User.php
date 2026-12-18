@@ -16,7 +16,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_PENJUAL = 'penjual';
+
     public const ROLE_PEMBELI = 'pembeli';
 
     protected $fillable = [
@@ -41,6 +43,64 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (User $user): void {
+            $user->syncRoleProfile();
+        });
+    }
+
+    /**
+     * Menyinkronkan data pengguna ke tabel relasi role terpisah (admins, penjuals, pembelis).
+     */
+    public function syncRoleProfile(): void
+    {
+        if ($this->isAdmin()) {
+            Admin::updateOrCreate(
+                ['user_id' => $this->id],
+                [
+                    'position' => 'Kepala Koperasi UMKM',
+                    'phone' => $this->phone,
+                    'address' => $this->address,
+                ]
+            );
+        } elseif ($this->isPenjual()) {
+            Penjual::updateOrCreate(
+                ['user_id' => $this->id],
+                [
+                    'owner_name' => $this->name,
+                    'phone' => $this->phone,
+                    'address' => $this->address,
+                    'status' => 'aktif',
+                ]
+            );
+        } elseif ($this->isPembeli()) {
+            Pembeli::updateOrCreate(
+                ['user_id' => $this->id],
+                [
+                    'full_name' => $this->name,
+                    'phone' => $this->phone,
+                    'address' => $this->address,
+                ]
+            );
+        }
+    }
+
+    public function adminProfile(): HasOne
+    {
+        return $this->hasOne(Admin::class);
+    }
+
+    public function penjualProfile(): HasOne
+    {
+        return $this->hasOne(Penjual::class);
+    }
+
+    public function pembeliProfile(): HasOne
+    {
+        return $this->hasOne(Pembeli::class);
+    }
+
     public function booth(): HasOne
     {
         return $this->hasOne(Booth::class);
@@ -54,6 +114,16 @@ class User extends Authenticatable
     public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function orderNotifications(): HasMany
+    {
+        return $this->hasMany(OrderNotification::class);
     }
 
     public function isAdmin(): bool

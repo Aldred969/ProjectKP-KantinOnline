@@ -468,9 +468,30 @@
                         @endif
 
                         @auth
-                            @if (auth()->user()->isAdmin())
+                            @php
+                                $navUser = auth()->user();
+                                $navCartCount = $navUser->isPembeli()
+                                    ? (int) \App\Models\CartItem::where('user_id', $navUser->id)->sum('quantity')
+                                    : 0;
+                                $navUnreadPembeli = $navUser->isPembeli()
+                                    ? \App\Models\OrderNotification::where('user_id', $navUser->id)
+                                        ->where('role_context', 'pembeli')
+                                        ->whereIn('order_status', \App\Models\OrderNotification::allowedTypesForContext('pembeli'))
+                                        ->where('is_read', false)
+                                        ->count()
+                                    : 0;
+                                $navUnreadPenjual = $navUser->isPenjual()
+                                    ? \App\Models\OrderNotification::where('user_id', $navUser->id)
+                                        ->where('role_context', 'penjual')
+                                        ->whereIn('order_status', \App\Models\OrderNotification::allowedTypesForContext('penjual'))
+                                        ->where('is_read', false)
+                                        ->count()
+                                    : 0;
+                            @endphp
+
+                            @if ($navUser->isAdmin())
                                 <li class="nav-item">
-                                    <a class="nav-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.booths.*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                                    <a class="nav-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.booths.*') || request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
                                         Monitoring Koperasi
                                     </a>
                                 </li>
@@ -484,10 +505,11 @@
                                         Profil Admin
                                     </a>
                                 </li>
-                            @elseif (auth()->user()->isPenjual())
+                            @elseif ($navUser->isPenjual())
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('penjual.dashboard') ? 'active' : '' }}" href="{{ route('penjual.dashboard') }}">
                                         Dashboard
+                                        <span class="badge bg-danger ms-1 {{ $navUnreadPenjual > 0 ? '' : 'd-none' }}" data-nav-notif-badge="penjual">{{ $navUnreadPenjual }}</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -515,10 +537,19 @@
                                         Akun & Keamanan
                                     </a>
                                 </li>
-                            @elseif (auth()->user()->isPembeli())
+                            @elseif ($navUser->isPembeli())
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('pembeli.dashboard') ? 'active' : '' }}" href="{{ route('pembeli.dashboard') }}">
                                         Dashboard
+                                        <span class="badge bg-danger ms-1 {{ $navUnreadPembeli > 0 ? '' : 'd-none' }}" data-nav-notif-badge="pembeli">{{ $navUnreadPembeli }}</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {{ request()->routeIs('pembeli.cart.*') ? 'active' : '' }}" href="{{ route('pembeli.cart.index') }}">
+                                        Keranjang
+                                        @if ($navCartCount > 0)
+                                            <span class="badge bg-warning text-dark ms-1">{{ $navCartCount }}</span>
+                                        @endif
                                     </a>
                                 </li>
                                 <li class="nav-item">

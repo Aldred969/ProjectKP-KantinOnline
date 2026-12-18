@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Penjual;
 use App\Http\Controllers\Controller;
 use App\Models\Booth;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,6 +84,9 @@ class OrderController extends Controller
 
         $order->status = $newStatus;
         $order->save();
+
+        // Kirim notifikasi perubahan status secara interaktif ke dashboard Pembeli & Penjual
+        OrderNotification::notifyOrderStatusChanged($order);
 
         return back()->with(
             'success',
