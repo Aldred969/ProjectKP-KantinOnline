@@ -419,4 +419,189 @@ class ComprehensiveUpgradesTest extends TestCase
             ->assertOk()
             ->assertSee('Laporan Rekapitulasi Penjualan Warung: Warung Kopi A');
     }
+
+    public function test_seller_can_toggle_cash_on_site_and_checkout_enforces_payment_options(): void
+    {
+        Storage::fake('public');
+
+        $category = Category::create(['name' => 'Minuman', 'slug' => 'minuman']);
+
+        $penjual = User::create([
+            'name' => 'Pak Budi',
+            'email' => 'budi.tunai@umkm.test',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_PENJUAL,
+            'phone' => '081299990001',
+        ]);
+
+        $pembeli = User::create([
+            'name' => 'Rina Pembeli',
+            'email' => 'rina.tunai@mahasiswa.test',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_PEMBELI,
+            'phone' => '081399990002',
+        ]);
+
+        $booth = Booth::create([
+            'user_id' => $penjual->id,
+            'name' => 'Warung Kopi Pak Budi',
+            'slug' => 'warung-kopi-pak-budi',
+            'location' => 'Kantin FT',
+            'phone' => '081299990001',
+            'delivery_fee' => 2000,
+            'allow_cash_on_site' => true,
+            'is_open' => true,
+        ]);
+
+        $product = Product::create([
+            'booth_id' => $booth->id,
+            'category_id' => $category->id,
+            'name' => 'Es Teh Manis',
+            'slug' => 'es-teh-manis',
+            'description' => 'Segar dingin',
+            'price' => 6000,
+            'stock' => 15,
+            'is_available' => true,
+        ]);
+
+        // 1. Penjual menonaktifkan opsi Bayar di Tempat (Tunai di Warung)
+        $this->actingAs($penjual)
+            ->put(route('penjual.booth.update'), [
+                'name' => 'Warung Kopi Pak Budi',
+                'location' => 'Kantin FT',
+                'phone' => '081299990001',
+                'payment_info' => 'Transfer BCA atau QRIS warung',
+                'description' => 'Aneka kopi dan minuman dingin segar.',
+                'delivery_fee' => 2000,
+                'allow_cash_on_site_present' => '1',
+                'is_open' => '1',
+            ])
+            ->assertRedirect(route('penjual.booth.edit'));
+
+        $this->assertFalse($booth->fresh()->allowsCashOnSite());
+
+        // Tambahkan produk ke keranjang
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.cart.add'), [
+                'product_id' => $product->id,
+                'quantity' => 2,
+            ])
+            ->assertRedirect();
+
+        $cartItem = CartItem::where('user_id', $pembeli->id)->where('product_id', $product->id)->firstOrFail();
+
+        // 2. Halaman keranjang merender kartu metode pembayaran interaktif dengan status Nonaktif untuk Tunai
+        $this->actingAs($pembeli)
+            ->get(route('pembeli.cart.index'))
+            ->assertOk()
+            ->assertSee('coop-payment-card', false)
+            ->assertSee('Bayar di Tempat (Tunai)')
+            ->assertSee('Nonaktif')
+            ->assertSee('Pilihan bayar di tempat sedang dinonaktifkan oleh penjual warung ini.');
+
+        // 3. Server menolak checkout dari keranjang, preview langsung, dan simpan pesanan jika memaksa Tunai saat nonaktif
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.cart.checkout'), [
+                'booth_id' => $booth->id,
+                'cart_item_ids' => [$cartItem->id],
+                'payment_method' => Order::PAYMENT_TUNAI,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.preview'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 2],
+                'payment_method' => Order::PAYMENT_TUNAI,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.store'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 2],
+                'payment_method' => Order::PAYMENT_TUNAI,
+            ])
+            ->assertRedirect(route('pembeli.cart.index'))
+            ->assertSessionHasErrors('payment_method');
+
+        $this->assertDatabaseCount('orders', 0);
+
+        // 4. Penjual mengaktifkan kembali opsi Bayar di Tempat
+        $this->actingAs($penjual)
+            ->put(route('penjual.booth.update'), [
+                'name' => 'Warung Kopi Pak Budi',
+                'location' => 'Kantin FT',
+                'phone' => '081299990001',
+                'payment_info' => 'Transfer BCA atau QRIS warung',
+                'description' => 'Aneka kopi dan minuman dingin segar.',
+                'delivery_fee' => 2000,
+                'allow_cash_on_site_present' => '1',
+                'allow_cash_on_site' => '1',
+                'is_open' => '1',
+            ])
+            ->assertRedirect(route('penjual.booth.edit'));
+
+        $this->assertTrue($booth->fresh()->allowsCashOnSite());
+
+        // 5. Pembeli sekarang dapat checkout dan membuat pesanan Tunai TANPA mengunggah bukti transfer
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.cart.checkout'), [
+                'booth_id' => $booth->id,
+                'cart_item_ids' => [$cartItem->id],
+                'payment_method' => Order::PAYMENT_TUNAI,
+            ])
+            ->assertRedirect(route('pembeli.orders.preview.show'));
+
+        $this->actingAs($pembeli)
+            ->get(route('pembeli.orders.preview.show'))
+            ->assertOk()
+            ->assertSee('coop-payment-card', false)
+            ->assertSee('Bayar di Tempat (Tunai di Warung)');
+
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.store'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 2],
+                'payment_method' => Order::PAYMENT_TUNAI,
+            ])
+            ->assertRedirect();
+
+        $cashOrder = Order::where('user_id', $pembeli->id)->firstOrFail();
+        $this->assertSame(Order::PAYMENT_TUNAI, $cashOrder->payment_method);
+        $this->assertNull($cashOrder->payment_proof);
+        $this->assertEquals(0.0, (float) $cashOrder->delivery_fee);
+        $this->assertEquals(12000.0, (float) $cashOrder->total_price);
+        $this->assertSame(13, $product->fresh()->stock);
+
+        // Detail pesanan pada sisi Pembeli & Penjual menampilkan keterangan Bayar di Tempat dengan jelas
+        $this->actingAs($pembeli)
+            ->get(route('pembeli.orders.show', $cashOrder))
+            ->assertOk()
+            ->assertSee('Bayar di Tempat (Tunai di Warung)');
+
+        $this->actingAs($penjual)
+            ->get(route('penjual.orders.show', $cashOrder))
+            ->assertOk()
+            ->assertSee('Bayar di Tempat (Tunai di Warung)');
+
+        // 6. Transfer Manual dan Delivery tetap mewajibkan upload bukti pembayaran
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.store'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 1],
+                'payment_method' => Order::PAYMENT_TRANSFER,
+            ])
+            ->assertSessionHasErrors('payment_proof');
+
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.store'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 1],
+                'payment_method' => Order::PAYMENT_DELIVERY,
+            ])
+            ->assertSessionHasErrors('payment_proof');
+    }
 }

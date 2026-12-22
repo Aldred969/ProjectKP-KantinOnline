@@ -19,6 +19,7 @@ class Booth extends Model
         'phone',
         'payment_info',
         'delivery_fee',
+        'allow_cash_on_site',
         'bank_account',
         'qris_image',
         'is_open',
@@ -28,6 +29,7 @@ class Booth extends Model
     {
         return [
             'delivery_fee' => 'decimal:2',
+            'allow_cash_on_site' => 'boolean',
             'is_open' => 'boolean',
         ];
     }
@@ -35,6 +37,30 @@ class Booth extends Model
     public function deliveryFeeAmount(): float
     {
         return max(0.0, (float) ($this->delivery_fee ?? Order::DELIVERY_FEE));
+    }
+
+    public function allowsCashOnSite(): bool
+    {
+        return $this->allow_cash_on_site === null ? true : (bool) $this->allow_cash_on_site;
+    }
+
+    /**
+     * Daftar metode pembayaran yang diizinkan pada warung ini.
+     *
+     * @return array<int, string>
+     */
+    public function allowedPaymentMethods(): array
+    {
+        $methods = [
+            Order::PAYMENT_TRANSFER,
+            Order::PAYMENT_DELIVERY,
+        ];
+
+        if ($this->allowsCashOnSite()) {
+            $methods[] = Order::PAYMENT_TUNAI;
+        }
+
+        return $methods;
     }
 
     public function user(): BelongsTo

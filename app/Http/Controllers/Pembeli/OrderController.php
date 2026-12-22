@@ -46,6 +46,12 @@ class OrderController extends Controller
             return back()->with('error', 'Maaf, Warung "'.$booth->name.'" sedang tutup sehingga belum dapat menerima pesanan.');
         }
 
+        if ($validated['payment_method'] === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+            return back()
+                ->withInput()
+                ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar di Tempat (Tunai). Silakan pilih Transfer / QRIS atau Delivery.');
+        }
+
         // Saring hanya produk dengan jumlah > 0
         $requestedItems = collect($validated['items'])
             ->map(fn ($qty) => (int) $qty)
@@ -151,12 +157,14 @@ class OrderController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $requiresProof = $request->input('payment_method') !== Order::PAYMENT_TUNAI;
+
         $validated = $request->validate([
             'booth_id' => ['required', 'integer', 'exists:booths,id'],
             'items' => ['required', 'array', 'min:1'],
             'items.*' => ['required', 'integer', 'min:1', 'max:1000'],
             'payment_method' => ['required', 'string', Rule::in(Order::allowedPaymentMethods())],
-            'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'payment_proof' => [$requiresProof ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'booth_id.required' => 'Warung tujuan tidak valid.',
@@ -169,7 +177,9 @@ class OrderController extends Controller
             'payment_proof.max' => 'Ukuran gambar bukti pembayaran maksimal 2 MB (2048 KB).',
         ]);
 
-        $paymentProofPath = $request->file('payment_proof')->store('payment-proofs', 'public');
+        $paymentProofPath = $request->hasFile('payment_proof')
+            ? $request->file('payment_proof')->store('payment-proofs', 'public')
+            : null;
 
         try {
             $order = DB::transaction(function () use ($validated, $paymentProofPath) {
@@ -180,6 +190,12 @@ class OrderController extends Controller
                 if (! $booth->is_open) {
                     throw ValidationException::withMessages([
                         'booth_id' => 'Maaf, Warung "'.$booth->name.'" baru saja tutup dan tidak dapat menerima pesanan.',
+                    ]);
+                }
+
+                if ($validated['payment_method'] === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar di Tempat (Tunai). Silakan pilih Transfer / QRIS atau Delivery.',
                     ]);
                 }
 
@@ -294,9 +310,13 @@ class OrderController extends Controller
 
         $request->session()->forget('order_preview');
 
+        $successMessage = $paymentProofPath
+            ? 'Pesanan berhasil dibuat dengan kode '.$order->order_code.' beserta bukti pembayaran Anda!'
+            : 'Pesanan berhasil dibuat dengan kode '.$order->order_code.'. Silakan bayar tunai langsung di kasir warung saat pesanan siap diambil.';
+
         return redirect()
             ->route('pembeli.orders.show', $order)
-            ->with('success', 'Pesanan berhasil dibuat dengan kode '.$order->order_code.' beserta bukti pembayaran Anda!');
+            ->with('success', $successMessage);
     }
 
     /**

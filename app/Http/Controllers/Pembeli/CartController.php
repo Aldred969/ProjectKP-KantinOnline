@@ -191,6 +191,12 @@ class CartController extends Controller
                 ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang tutup sehingga belum dapat menerima pesanan.');
         }
 
+        if ($validated['payment_method'] === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+            return redirect()
+                ->route('pembeli.cart.index')
+                ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar di Tempat (Tunai). Silakan pilih Transfer / QRIS atau Delivery.');
+        }
+
         $selectedCartItems = CartItem::query()
             ->with('product')
             ->where('user_id', Auth::id())

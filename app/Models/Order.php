@@ -57,7 +57,8 @@ class Order extends Model
     public static function formatPaymentMethod(?string $method): string
     {
         return match ($method) {
-            self::PAYMENT_TUNAI => 'Tunai di Warung',
+            self::PAYMENT_TUNAI => 'Bayar di Tempat (Tunai di Warung)',
+            self::PAYMENT_TRANSFER => 'Transfer / QRIS Warung',
             default => (string) ($method ?? '-'),
         };
     }

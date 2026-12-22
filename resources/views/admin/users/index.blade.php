@@ -166,22 +166,26 @@
                                 {{ $account->created_at?->format('d M Y') ?? '-' }}
                             </td>
                             <td class="text-end">
-                                @if ($account->booth)
-                                    <div class="d-inline-flex gap-2">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                    @if ($account->id === auth()->id())
+                                        <a href="{{ route('admin.profile.edit') }}" class="btn btn-sm btn-outline-secondary">
+                                            Profil & Sandi Saya
+                                        </a>
+                                    @else
+                                        <a href="{{ route('admin.users.password.edit', $account) }}" class="btn btn-sm btn-outline-warning text-warning-emphasis border-warning-subtle fw-semibold">
+                                            Reset Sandi
+                                        </a>
+                                    @endif
+
+                                    @if ($account->booth)
                                         <a href="{{ route('admin.booths.edit', $account->booth) }}" class="btn btn-sm btn-outline-primary">
                                             Edit Warung
                                         </a>
                                         <a href="{{ route('admin.booths.show', $account->booth) }}" class="btn btn-sm btn-coop-primary">
                                             Rincian
                                         </a>
-                                    </div>
-                                @elseif ($account->id === auth()->id())
-                                    <a href="{{ route('admin.profile.edit') }}" class="btn btn-sm btn-outline-secondary">
-                                        Profil Saya
-                                    </a>
-                                @else
-                                    <span class="small text-muted-coop">Akun Aktif</span>
-                                @endif
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach

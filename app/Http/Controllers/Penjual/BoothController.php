@@ -41,6 +41,7 @@ class BoothController extends Controller
             'bank_account' => ['nullable', 'string', 'max:180'],
             'payment_info' => ['required', 'string', 'max:255'],
             'delivery_fee' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'allow_cash_on_site' => ['nullable', 'boolean'],
             'is_open' => ['nullable', 'boolean'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -106,6 +107,9 @@ class BoothController extends Controller
             $booth->payment_info = trim((string) $validated['payment_info']);
             if (array_key_exists('delivery_fee', $validated) && $validated['delivery_fee'] !== null) {
                 $booth->delivery_fee = (float) $validated['delivery_fee'];
+            }
+            if ($request->has('allow_cash_on_site_present') || $request->has('allow_cash_on_site')) {
+                $booth->allow_cash_on_site = $request->boolean('allow_cash_on_site');
             }
             $booth->is_open = $request->boolean('is_open');
             $booth->save();

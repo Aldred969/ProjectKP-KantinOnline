@@ -243,8 +243,8 @@
                                         </a>
 
                                         <!-- Informasi Produk -->
-                                        <div class="flex-grow-1 min-w-0">
-                                            <div class="fw-bold">
+                                        <div class="flex-grow-1 min-w-0" style="min-width: 160px;">
+                                            <div class="fw-bold text-break">
                                                 <a href="{{ route('products.show', $product->slug) }}" class="text-decoration-none text-reset">
                                                     {{ $product->name }}
                                                 </a>
@@ -311,22 +311,17 @@
                             <h3 class="h6 fw-bold mb-3">Ringkasan Checkout Warung</h3>
 
                             <div class="mb-3">
-                                <label for="payment_method_{{ $booth->id }}" class="form-label fw-semibold small">
-                                    Metode Pembayaran & Pengambilan
+                                <label class="form-label fw-semibold small d-block mb-2">
+                                    Pilih Metode Pembayaran & Pengambilan
                                 </label>
-                                <select
-                                    id="payment_method_{{ $booth->id }}"
-                                    name="payment_method"
-                                    class="form-select form-select-sm cart-payment-select"
-                                    data-booth-id="{{ $booth->id }}"
-                                    required
-                                >
-                                    <option value="Transfer Manual">Transfer / QRIS Warung (Ambil di Warung)</option>
-                                    <option value="Tunai di Booth">Tunai di Warung (Ambil di Warung)</option>
-                                    <option value="Delivery / Diantarkan">
-                                        Delivery / Diantarkan ({{ $boothDeliveryFee > 0 ? '+Rp ' . number_format($boothDeliveryFee, 0, ',', '.') : 'Gratis Ongkir' }})
-                                    </option>
-                                </select>
+                                @include('partials.payment-method-selector', [
+                                    'idPrefix' => 'cartPay_' . $booth->id,
+                                    'name' => 'payment_method',
+                                    'booth' => $booth,
+                                    'selected' => \App\Models\Order::PAYMENT_TRANSFER,
+                                    'layout' => 'stack',
+                                    'inputClass' => 'cart-payment-radio',
+                                ])
                             </div>
 
                             <div class="mb-3">
@@ -389,7 +384,7 @@
 
             var deliveryRate = parseFloat(card.getAttribute('data-booth-delivery-fee') || '0');
             var checkboxes = Array.prototype.slice.call(card.querySelectorAll('.cart-item-checkbox'));
-            var paymentSelect = card.querySelector('.cart-payment-select');
+            var checkedRadio = card.querySelector('.cart-payment-radio:checked');
             var submitBtn = card.querySelector('[data-checkout-submit="' + boothId + '"]');
             var selectAll = card.querySelector('.cart-select-all');
 
@@ -409,7 +404,7 @@
                 }
             });
 
-            var isDelivery = paymentSelect && paymentSelect.value === 'Delivery / Diantarkan';
+            var isDelivery = checkedRadio && checkedRadio.value === 'Delivery / Diantarkan';
             var deliveryFee = checkedCount > 0 && isDelivery ? deliveryRate : 0;
             var grandTotal = selectedSubtotal + deliveryFee;
 
@@ -456,12 +451,11 @@
                 });
             });
 
-            var paymentSelect = card.querySelector('.cart-payment-select');
-            if (paymentSelect) {
-                paymentSelect.addEventListener('change', function () {
+            card.querySelectorAll('.cart-payment-radio').forEach(function (radio) {
+                radio.addEventListener('change', function () {
                     recalcBooth(boothId);
                 });
-            }
+            });
         });
     })();
 </script>

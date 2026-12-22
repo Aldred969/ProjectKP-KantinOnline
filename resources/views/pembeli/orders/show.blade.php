@@ -234,6 +234,10 @@
                             Lihat Bukti Pembayaran Ukuran Penuh
                         </a>
                     </div>
+                @elseif ($order->payment_method === \App\Models\Order::PAYMENT_TUNAI)
+                    <div class="p-3 rounded border bg-success-subtle text-success-emphasis small">
+                        <strong>Bayar di Tempat (Tunai di Warung):</strong> Tidak memerlukan unggah bukti transfer. Silakan bayar langsung di kasir warung saat mengambil pesanan.
+                    </div>
                 @else
                     <div class="p-2 rounded border bg-body-tertiary text-center small text-muted-coop">
                         Tidak ada lampiran bukti pembayaran.

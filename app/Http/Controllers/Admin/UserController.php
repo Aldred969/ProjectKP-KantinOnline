@@ -7,6 +7,7 @@ use App\Models\Booth;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -171,6 +172,63 @@ class UserController extends Controller
             ->with(
                 'success',
                 'Akun '.$roleLabel.' "'.$createdUser->name.'" ('.$createdUser->email.') berhasil dibuat dan siap digunakan untuk login.'
+            );
+    }
+
+    /**
+     * Menampilkan formulir pengaturan / reset kata sandi untuk akun pengguna tertentu oleh Admin.
+     */
+    public function editPassword(User $user): View|RedirectResponse
+    {
+        if ((int) $user->id === (int) Auth::id()) {
+            return redirect()
+                ->route('admin.profile.edit')
+                ->with('error', 'Untuk mengubah kata sandi akun Anda sendiri, gunakan form Ubah Kata Sandi pada halaman Profil Admin.');
+        }
+
+        $user->load('booth');
+
+        return view('admin.users.reset-password', [
+            'targetUser' => $user,
+        ]);
+    }
+
+    /**
+     * Menyimpan kata sandi baru (setting / reset password) untuk akun pengguna oleh Admin.
+     */
+    public function updatePassword(Request $request, User $user): RedirectResponse
+    {
+        if ((int) $user->id === (int) Auth::id()) {
+            return redirect()
+                ->route('admin.profile.edit')
+                ->with('error', 'Untuk mengubah kata sandi akun Anda sendiri, gunakan form Ubah Kata Sandi pada halaman Profil Admin.');
+        }
+
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal terdiri dari 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        DB::transaction(function () use ($user, $validated): void {
+            $user->forceFill([
+                'password' => Hash::make($validated['password']),
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            // Bersihkan token reset email lama bila ada agar tidak dipakai ulang
+            DB::table('password_reset_tokens')
+                ->where('email', $user->email)
+                ->delete();
+        });
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with(
+                'success',
+                'Kata sandi untuk akun "'.$user->name.'" ('.$user->email.') berhasil diatur ulang oleh Kepala Koperasi.'
             );
     }
 }

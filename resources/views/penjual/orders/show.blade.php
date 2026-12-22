@@ -130,6 +130,10 @@
                         Buka Gambar Bukti Pembayaran Ukuran Penuh
                     </a>
                 </div>
+            @elseif ($order->payment_method === \App\Models\Order::PAYMENT_TUNAI)
+                <div class="p-3 rounded border bg-success-subtle text-success-emphasis small">
+                    <strong>Bayar di Tempat (Tunai di Warung):</strong> Pembeli akan membayar tunai langsung di warung saat mengambil pesanan ini.
+                </div>
             @else
                 <div class="p-3 rounded border bg-body-tertiary text-center small text-muted-coop">
                     Tidak ada gambar bukti pembayaran pada transaksi ini.

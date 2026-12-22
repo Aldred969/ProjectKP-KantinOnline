@@ -199,8 +199,90 @@ class AdminUserAndBoothManagementTest extends TestCase
             $this->actingAs($nonAdmin)->get(route('admin.users.index'))->assertForbidden();
             $this->actingAs($nonAdmin)->get(route('admin.users.create'))->assertForbidden();
             $this->actingAs($nonAdmin)->post(route('admin.users.store'), [])->assertForbidden();
+            $this->actingAs($nonAdmin)->get(route('admin.users.password.edit', $penjual))->assertForbidden();
+            $this->actingAs($nonAdmin)->put(route('admin.users.password.update', $penjual), [])->assertForbidden();
             $this->actingAs($nonAdmin)->get(route('admin.booths.edit', $booth))->assertForbidden();
             $this->actingAs($nonAdmin)->put(route('admin.booths.update', $booth), [])->assertForbidden();
         }
+    }
+
+    public function test_admin_can_reset_user_password_and_all_roles_render_upgraded_password_card(): void
+    {
+        $admin = User::create([
+            'name' => 'Kepala Koperasi Reset',
+            'email' => 'admin.resetuser@koperasi.unsada.ac.id',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $penjual = User::create([
+            'name' => 'Penjual Lupa Sandi',
+            'email' => 'penjual.lupa@umkm.test',
+            'password' => Hash::make('sandilama123'),
+            'role' => User::ROLE_PENJUAL,
+        ]);
+
+        $pembeli = User::create([
+            'name' => 'Pembeli Uji UI',
+            'email' => 'pembeli.ui@mahasiswa.test',
+            'password' => Hash::make('sandilama123'),
+            'role' => User::ROLE_PEMBELI,
+        ]);
+
+        // 1. Halaman Kelola User menampilkan tombol Reset Sandi untuk akun lain
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Reset Sandi')
+            ->assertSee(route('admin.users.password.edit', $penjual))
+            ->assertSee(route('admin.users.password.edit', $pembeli));
+
+        // 2. Admin membuka halaman reset password untuk Penjual
+        $this->actingAs($admin)
+            ->get(route('admin.users.password.edit', $penjual))
+            ->assertOk()
+            ->assertSee('Setting / Reset Kata Sandi Pengguna')
+            ->assertSee('Buat Sandi Acak')
+            ->assertSee('Kriteria Kata Sandi Aman');
+
+        // 3. Admin mengatur ulang kata sandi Penjual
+        $this->actingAs($admin)
+            ->put(route('admin.users.password.update', $penjual), [
+                'password' => 'SandiBaruKuat99',
+                'password_confirmation' => 'SandiBaruKuat99',
+            ])
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('success');
+
+        $penjual->refresh();
+        $this->assertTrue(Hash::check('SandiBaruKuat99', $penjual->password));
+        $this->assertFalse(Hash::check('sandilama123', $penjual->password));
+
+        // 4. Admin diarahkan ke Profil Admin jika mencoba reset akun sendiri lewat endpoint user lain
+        $this->actingAs($admin)
+            ->get(route('admin.users.password.edit', $admin))
+            ->assertRedirect(route('admin.profile.edit'));
+
+        // 5. Semua 3 halaman pengaturan role menampilkan komponen Ubah Kata Sandi yang telah diperbarui
+        $this->actingAs($admin)
+            ->get(route('admin.profile.edit'))
+            ->assertOk()
+            ->assertSee('data-pwd-card="adminSelfPwd"', false)
+            ->assertSee('Kekuatan kata sandi')
+            ->assertSee('Kriteria Kata Sandi Aman');
+
+        $this->actingAs($penjual)
+            ->get(route('penjual.account.edit'))
+            ->assertOk()
+            ->assertSee('data-pwd-card="penjualSelfPwd"', false)
+            ->assertSee('Kekuatan kata sandi')
+            ->assertSee('Kriteria Kata Sandi Aman');
+
+        $this->actingAs($pembeli)
+            ->get(route('pembeli.profile.edit'))
+            ->assertOk()
+            ->assertSee('data-pwd-card="pembeliSelfPwd"', false)
+            ->assertSee('Kekuatan kata sandi')
+            ->assertSee('Kriteria Kata Sandi Aman');
     }
 }

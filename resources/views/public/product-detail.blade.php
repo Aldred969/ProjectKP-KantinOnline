@@ -203,23 +203,16 @@
                             @endif
 
                             <div class="mb-3">
-                                <label for="payment_method" class="form-label fw-semibold small">Metode Pembayaran & Pengambilan</label>
-                                <select id="payment_method" name="payment_method" class="form-select" required>
-                                    <option value="Tunai di Booth" {{ old('payment_method') === 'Tunai di Booth' ? 'selected' : '' }}>
-                                        Tunai Saat Pengambilan di Warung (Tanpa Biaya Tambahan)
-                                    </option>
-                                    <option value="Transfer Manual" {{ old('payment_method') === 'Transfer Manual' ? 'selected' : '' }}>
-                                        Transfer Rekening / QRIS Warung Manual (Tanpa Biaya Tambahan)
-                                    </option>
-                                    <option value="Delivery / Diantarkan" {{ old('payment_method') === 'Delivery / Diantarkan' ? 'selected' : '' }}>
-                                        Delivery / Diantarkan ({{ $boothDeliveryFee > 0 ? '+Rp ' . number_format($boothDeliveryFee, 0, ',', '.') . ' Biaya Pengantaran' : 'Gratis Ongkir' }})
-                                    </option>
-                                </select>
-                                <div class="form-text small">
-                                    Info Warung: {{ $product->booth->payment_info ?: 'Bayar tunai di kasir warung.' }}
-                                    <span class="d-block mt-1 text-warning-emphasis fw-semibold">
-                                        Tarif Delivery Warung ini: {{ $boothDeliveryFee > 0 ? 'Rp ' . number_format($boothDeliveryFee, 0, ',', '.') : 'Gratis Ongkir (Rp 0)' }}.
-                                    </span>
+                                <label class="form-label fw-semibold small d-block mb-2">Pilih Metode Pembayaran & Pengambilan</label>
+                                @include('partials.payment-method-selector', [
+                                    'idPrefix' => 'directPay_' . $product->id,
+                                    'name' => 'payment_method',
+                                    'booth' => $product->booth,
+                                    'selected' => old('payment_method', \App\Models\Order::PAYMENT_TRANSFER),
+                                    'layout' => 'stack',
+                                ])
+                                <div class="form-text small mt-2">
+                                    Info Warung: {{ $product->booth->payment_info ?: 'Silakan pilih metode pembayaran yang tersedia.' }}
                                 </div>
                             </div>
 

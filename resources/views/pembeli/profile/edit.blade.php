@@ -165,67 +165,15 @@
 
     <!-- Kolom Kanan: Pengaturan Ubah Kata Sandi -->
     <div class="col-lg-5">
-        <div class="card card-coop shadow-sm p-4 h-100">
-            <div class="mb-3 pb-2 border-bottom">
-                <h2 class="h5 fw-bold mb-1">Ubah Kata Sandi</h2>
-                <p class="small text-muted-coop mb-0">
-                    Masukkan kata sandi Anda saat ini untuk verifikasi, lalu tentukan kata sandi baru minimal 8 karakter.
-                </p>
-            </div>
-
-            <form action="{{ route('pembeli.profile.password') }}" method="POST" novalidate>
-                @csrf
-                @method('PUT')
-
-                <div class="mb-3">
-                    <label for="current_password" class="form-label fw-semibold">Kata Sandi Saat Ini</label>
-                    <input
-                        type="password"
-                        id="current_password"
-                        name="current_password"
-                        class="form-control @error('current_password') is-invalid @enderror"
-                        placeholder="Masukkan kata sandi saat ini"
-                        required
-                    >
-                    @error('current_password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label for="password" class="form-label fw-semibold">Kata Sandi Baru (Min. 8 Karakter)</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        class="form-control @error('password') is-invalid @enderror"
-                        placeholder="Masukkan kata sandi baru"
-                        required
-                    >
-                    @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-4">
-                    <label for="password_confirmation" class="form-label fw-semibold">Konfirmasi Kata Sandi Baru</label>
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        class="form-control"
-                        placeholder="Ulangi kata sandi baru"
-                        required
-                    >
-                </div>
-
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-coop-amber justify-content-center">
-                        Perbarui Kata Sandi
-                    </button>
-                </div>
-            </form>
-        </div>
+        @include('partials.change-password-card', [
+            'idPrefix' => 'pembeliSelfPwd',
+            'action' => route('pembeli.profile.password'),
+            'title' => 'Ubah Kata Sandi',
+            'subtitle' => 'Masukkan kata sandi saat ini untuk verifikasi, lalu tentukan kata sandi baru minimal 8 karakter.',
+            'requireCurrent' => true,
+            'showGenerator' => false,
+            'submitLabel' => 'Perbarui Kata Sandi',
+        ])
     </div>
 </div>
 @endsection

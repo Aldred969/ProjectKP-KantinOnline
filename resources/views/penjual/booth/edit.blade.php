@@ -178,6 +178,27 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+
+                                <div class="col-12">
+                                    <input type="hidden" name="allow_cash_on_site_present" value="1">
+                                    <div class="form-check form-switch p-3 rounded border bg-body">
+                                        <input
+                                            class="form-check-input ms-0 me-2"
+                                            type="checkbox"
+                                            role="switch"
+                                            id="allow_cash_on_site"
+                                            name="allow_cash_on_site"
+                                            value="1"
+                                            {{ old('allow_cash_on_site', $booth->allowsCashOnSite()) ? 'checked' : '' }}
+                                        >
+                                        <label class="form-check-label fw-semibold" for="allow_cash_on_site">
+                                            Aktifkan Pilihan Bayar di Tempat (Tunai di Warung)
+                                        </label>
+                                        <div class="small text-muted-coop mt-1">
+                                            Jika dinonaktifkan, pilihan <strong>Bayar di Tempat</strong> tidak dapat dipilih saat checkout sehingga pembeli hanya membayar melalui <strong>Transfer / QRIS</strong> atau <strong>Delivery</strong>.
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

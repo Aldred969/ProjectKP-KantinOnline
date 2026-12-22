@@ -159,10 +159,12 @@ Route::prefix('admin')
         Route::get('/booths/{booth}/edit', [AdminBoothController::class, 'edit'])->name('booths.edit');
         Route::put('/booths/{booth}', [AdminBoothController::class, 'update'])->name('booths.update');
 
-        // Manajemen & Pembuatan Akun Pengguna (Pembeli, Penjual, Admin) oleh Kepala Koperasi UMKM
+        // Manajemen & Pembuatan Akun Pengguna (Pembeli, Penjual, Admin) serta Reset Password User oleh Admin
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/password', [AdminUserController::class, 'editPassword'])->name('users.password.edit');
+        Route::put('/users/{user}/password', [AdminUserController::class, 'updatePassword'])->name('users.password.update');
 
         // Pembuatan Akun Login Penjual & Outlet Baru oleh Kepala Koperasi UMKM
         Route::get('/sellers/create', [MonitoringController::class, 'createSeller'])->name('sellers.create');

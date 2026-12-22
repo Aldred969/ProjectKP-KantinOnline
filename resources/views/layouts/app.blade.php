@@ -70,6 +70,10 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .min-w-0 {
+            min-width: 0 !important;
+        }
+
         main {
             flex: 1 0 auto;
         }

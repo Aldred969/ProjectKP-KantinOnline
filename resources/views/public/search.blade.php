@@ -76,6 +76,33 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 0.5rem;
+    }
+
+    .kantin-search-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .kantin-search-card-info {
+        flex: 1 1 0%;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .kantin-search-product-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .kantin-sidebar-filter {

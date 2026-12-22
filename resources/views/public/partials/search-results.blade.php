@@ -53,22 +53,22 @@
                     </a>
 
                     <div class="card-body d-flex flex-column p-3">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                            <div class="min-w-0">
-                                <div class="small text-muted-coop mb-1">{{ $product->category->name ?? 'Umum' }}</div>
-                                <h3 class="h6 fw-bold mb-0 text-truncate" title="{{ $product->name }}">
+                        <div class="kantin-search-card-head mb-3">
+                            <div class="kantin-search-card-info min-w-0">
+                                <div class="small text-muted-coop mb-1 text-truncate">{{ $product->category->name ?? 'Umum' }}</div>
+                                <h3 class="kantin-search-product-title mb-0" title="{{ $product->name }}">
                                     <a href="{{ route('products.show', $product->slug) }}" class="text-decoration-none text-reset">
                                         {{ $product->name }}
                                     </a>
                                 </h3>
                             </div>
-                            <a href="{{ route('products.show', $product->slug) }}" class="btn btn-sm btn-coop-amber px-3 flex-shrink-0" style="min-height: 36px;">
+                            <a href="{{ route('products.show', $product->slug) }}" class="btn btn-sm btn-coop-amber px-3 flex-shrink-0 text-nowrap" style="min-height: 44px;">
                                 LIHAT
                             </a>
                         </div>
 
                         <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2 small">
-                            <div>
+                            <div class="min-w-0 text-truncate">
                                 @if ((int) $product->ratings_count > 0)
                                     <span class="fw-bold text-warning-emphasis">
                                         ★ {{ number_format((float) $product->ratings_avg_stars, 1, ',', '.') }}
@@ -78,7 +78,7 @@
                                     <span class="text-muted-coop fst-italic">Belum dinilai</span>
                                 @endif
                             </div>
-                            <div class="fw-bold text-success fs-6">
+                            <div class="fw-bold text-success fs-6 text-nowrap flex-shrink-0 tabular-nums">
                                 Rp {{ number_format((float) $product->price, 0, ',', '.') }}
                             </div>
                         </div>

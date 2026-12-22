@@ -67,6 +67,9 @@
     $boothDeliveryFee = $booth->deliveryFeeAmount();
     $initialSubtotal = (float) ($preview['subtotal_products'] ?? $preview['total_price']);
     $selectedPaymentMethod = old('payment_method', $preview['payment_method']);
+    if ($selectedPaymentMethod === \App\Models\Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+        $selectedPaymentMethod = \App\Models\Order::PAYMENT_TRANSFER;
+    }
     $initialDeliveryFee = \App\Models\Order::resolveDeliveryFee($selectedPaymentMethod, $booth);
     $initialGrandTotal = $initialSubtotal + $initialDeliveryFee;
 @endphp
@@ -200,50 +203,38 @@
                 <div class="p-3 rounded border bg-body-tertiary mb-4">
                     <h2 class="h6 fw-bold mb-3">2. Metode Pengambilan, Pembayaran & Unggah Bukti Transfer</h2>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="checkoutPaymentMethod" class="form-label fw-semibold small">
-                                Metode Pembayaran / Pengantaran
-                            </label>
-                            <select
-                                id="checkoutPaymentMethod"
-                                name="payment_method"
-                                class="form-select @error('payment_method') is-invalid @enderror"
-                                data-subtotal="{{ $initialSubtotal }}"
-                                data-booth-delivery="{{ $boothDeliveryFee }}"
-                                required
-                            >
-                                <option value="Transfer Manual" {{ $selectedPaymentMethod === 'Transfer Manual' ? 'selected' : '' }}>
-                                    Transfer Rekening / QRIS (Ambil di Warung - Rp 0)
-                                </option>
-                                <option value="Tunai di Booth" {{ $selectedPaymentMethod === 'Tunai di Booth' ? 'selected' : '' }}>
-                                    Tunai di Warung (Ambil di Warung - Rp 0)
-                                </option>
-                                <option value="Delivery / Diantarkan" {{ $selectedPaymentMethod === 'Delivery / Diantarkan' ? 'selected' : '' }}>
-                                    Delivery / Diantarkan ({{ $boothDeliveryFee > 0 ? '+Rp ' . number_format($boothDeliveryFee, 0, ',', '.') : 'Gratis Ongkir' }})
-                                </option>
-                            </select>
-                            @error('payment_method')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                    <div class="mb-4" id="checkoutPaymentSelectorWrap" data-subtotal="{{ $initialSubtotal }}" data-booth-delivery="{{ $boothDeliveryFee }}">
+                        <label class="form-label fw-semibold small d-block mb-2">
+                            Pilih Metode Pembayaran & Pengambilan
+                        </label>
+                        @include('partials.payment-method-selector', [
+                            'idPrefix' => 'checkoutPay',
+                            'name' => 'payment_method',
+                            'booth' => $booth,
+                            'selected' => $selectedPaymentMethod,
+                            'layout' => 'grid',
+                            'inputClass' => 'checkout-payment-radio',
+                        ])
+                        @error('payment_method')
+                            <div class="invalid-feedback d-block mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                        <div class="col-md-6">
-                            <label for="checkoutNotes" class="form-label fw-semibold small">
-                                Catatan Pesanan / Lokasi Antar (Opsional)
-                            </label>
-                            <input
-                                type="text"
-                                id="checkoutNotes"
-                                name="notes"
-                                value="{{ old('notes', $preview['notes'] ?? '') }}"
-                                class="form-control @error('notes') is-invalid @enderror"
-                                placeholder="Contoh: Sambal dipisah, atau Gedung FT Ruang 203"
-                            >
-                            @error('notes')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                    <div class="mb-4">
+                        <label for="checkoutNotes" class="form-label fw-semibold small">
+                            Catatan Pesanan / Lokasi Antar (Opsional)
+                        </label>
+                        <input
+                            type="text"
+                            id="checkoutNotes"
+                            name="notes"
+                            value="{{ old('notes', $preview['notes'] ?? '') }}"
+                            class="form-control @error('notes') is-invalid @enderror"
+                            placeholder="Contoh: Sambal dipisah, atau Gedung FT Ruang 203 jika memilih Delivery"
+                        >
+                        @error('notes')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="row g-4 align-items-start">
@@ -285,9 +276,18 @@
 
                         <!-- Kolom Kanan: Input Upload Screenshot Bukti Pembayaran -->
                         <div class="col-md-6">
+                            @php
+                                $initialRequiresProof = $selectedPaymentMethod !== \App\Models\Order::PAYMENT_TUNAI;
+                            @endphp
                             <div class="p-3 rounded border bg-body h-100">
+                                <div id="cashOnSiteNotice" class="alert alert-success border-0 small mb-3 {{ $initialRequiresProof ? 'd-none' : '' }}" role="status">
+                                    <strong>Bayar di Tempat (Tunai di Warung):</strong> Anda cukup membayar tunai langsung di kasir warung saat pesanan siap diambil. Unggah bukti transfer bersifat opsional.
+                                </div>
+
                                 <label for="payment_proof" class="form-label fw-bold">
-                                    Unggah Foto / Screenshot Bukti Pembayaran <span class="text-danger">*</span>
+                                    Unggah Foto / Screenshot Bukti Pembayaran
+                                    <span id="proofRequiredMark" class="text-danger {{ $initialRequiresProof ? '' : 'd-none' }}">*</span>
+                                    <span id="proofOptionalBadge" class="badge bg-secondary-subtle text-secondary-emphasis fw-normal ms-1 {{ $initialRequiresProof ? 'd-none' : '' }}">Opsional</span>
                                 </label>
                                 <p class="small text-muted-coop mb-2">
                                     Lampirkan gambar bukti transfer, bukti scan QRIS, atau bukti pembayaran Anda (Format: JPG, PNG, WEBP, maks. 2MB).
@@ -299,7 +299,7 @@
                                     name="payment_proof"
                                     accept=".jpg,.jpeg,.png,.webp"
                                     class="form-control @error('payment_proof') is-invalid @enderror"
-                                    required
+                                    {{ $initialRequiresProof ? 'required' : '' }}
                                 >
                                 @error('payment_proof')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -359,34 +359,61 @@
             });
         }
 
-        // Hitung ulang dinamis saat pengguna mengganti metode Delivery / Ambil di Warung
-        var methodSelect = document.getElementById('checkoutPaymentMethod');
+        // Hitung ulang dinamis & sesuaikan kewajiban bukti bayar saat pengguna memilih kartu metode pembayaran
+        var wrapEl = document.getElementById('checkoutPaymentSelectorWrap');
+        var radios = Array.prototype.slice.call(document.querySelectorAll('.checkout-payment-radio'));
         var modeLabel = document.getElementById('checkoutDeliveryModeLabel');
         var deliveryDisplay = document.getElementById('checkoutDeliveryFeeDisplay');
         var totalDisplay = document.getElementById('checkoutGrandTotalDisplay');
+        var cashNotice = document.getElementById('cashOnSiteNotice');
+        var proofRequiredMark = document.getElementById('proofRequiredMark');
+        var proofOptionalBadge = document.getElementById('proofOptionalBadge');
 
         function formatRupiah(amount) {
             return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
         }
 
-        if (methodSelect) {
-            methodSelect.addEventListener('change', function () {
-                var subtotal = parseFloat(methodSelect.getAttribute('data-subtotal') || '0');
-                var boothDelivery = parseFloat(methodSelect.getAttribute('data-booth-delivery') || '0');
-                var isDelivery = methodSelect.value === 'Delivery / Diantarkan';
-                var fee = isDelivery ? boothDelivery : 0;
+        function syncCheckoutPayment() {
+            var selected = document.querySelector('.checkout-payment-radio:checked');
+            if (!wrapEl || !selected) return;
 
-                if (modeLabel) {
-                    modeLabel.textContent = isDelivery ? 'Delivery / Diantarkan' : 'Ambil di Warung';
+            var subtotal = parseFloat(wrapEl.getAttribute('data-subtotal') || '0');
+            var boothDelivery = parseFloat(wrapEl.getAttribute('data-booth-delivery') || '0');
+            var isDelivery = selected.value === 'Delivery / Diantarkan';
+            var requiresProof = selected.getAttribute('data-requires-proof') !== '0';
+            var fee = isDelivery ? boothDelivery : 0;
+
+            if (modeLabel) {
+                modeLabel.textContent = isDelivery ? 'Delivery / Diantarkan' : 'Ambil di Warung';
+            }
+            if (deliveryDisplay) {
+                deliveryDisplay.textContent = formatRupiah(fee);
+            }
+            if (totalDisplay) {
+                totalDisplay.textContent = formatRupiah(subtotal + fee);
+            }
+            if (cashNotice) {
+                cashNotice.classList.toggle('d-none', requiresProof);
+            }
+            if (proofRequiredMark) {
+                proofRequiredMark.classList.toggle('d-none', !requiresProof);
+            }
+            if (proofOptionalBadge) {
+                proofOptionalBadge.classList.toggle('d-none', requiresProof);
+            }
+            if (input) {
+                if (requiresProof) {
+                    input.setAttribute('required', 'required');
+                } else {
+                    input.removeAttribute('required');
                 }
-                if (deliveryDisplay) {
-                    deliveryDisplay.textContent = formatRupiah(fee);
-                }
-                if (totalDisplay) {
-                    totalDisplay.textContent = formatRupiah(subtotal + fee);
-                }
-            });
+            }
         }
+
+        radios.forEach(function (radio) {
+            radio.addEventListener('change', syncCheckoutPayment);
+        });
+        syncCheckoutPayment();
     })();
 </script>
 @endpush

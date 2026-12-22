@@ -147,4 +147,66 @@ class HomeSearchAndCategoriesTest extends TestCase
         $this->actingAs($penjual)->get(route('products.search'))->assertRedirect(route('penjual.dashboard'));
         $this->actingAs($penjual)->get(route('categories.show', 'makanan-berat'))->assertRedirect(route('penjual.dashboard'));
     }
+
+    public function test_search_card_preserves_lihat_button_layout_for_long_unbroken_product_names(): void
+    {
+        $category = Category::create([
+            'name' => 'Makanan Berat',
+            'slug' => 'makanan-berat',
+        ]);
+
+        $penjual = User::create([
+            'name' => 'Penjual Test',
+            'email' => 'penjual-long-name@umkm.test',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_PENJUAL,
+        ]);
+
+        $booth = Booth::create([
+            'user_id' => $penjual->id,
+            'name' => 'Untuk Test',
+            'slug' => 'untuk-test',
+            'location' => 'Blok B-02',
+            'is_open' => true,
+        ]);
+
+        $longName = 'Produk Testtttttttttttttttttttttttttttttttttttt';
+
+        $product = Product::create([
+            'booth_id' => $booth->id,
+            'category_id' => $category->id,
+            'name' => $longName,
+            'slug' => 'produk-test-nama-sangat-panjang',
+            'description' => 'Produk uji nama sangat panjang tanpa spasi',
+            'price' => 10000,
+            'stock' => 4,
+            'is_available' => true,
+        ]);
+
+        $ssrResponse = $this->get(route('categories.show', 'makanan-berat'));
+        $ssrResponse->assertOk()
+            ->assertSee('.min-w-0 {', false)
+            ->assertSee('.kantin-search-card-head {', false)
+            ->assertSee('overflow-wrap: anywhere;', false)
+            ->assertSee('class="kantin-search-card-head mb-3"', false)
+            ->assertSee('class="kantin-search-card-info min-w-0"', false)
+            ->assertSee('class="kantin-search-product-title mb-0"', false)
+            ->assertSee($longName)
+            ->assertSee('class="btn btn-sm btn-coop-amber px-3 flex-shrink-0 text-nowrap" style="min-height: 44px;"', false)
+            ->assertSee(route('products.show', $product->slug), false);
+
+        $ajaxResponse = $this->getJson(route('products.search', [
+            'category' => 'makanan-berat',
+            'q' => 'Testtttt',
+            'partial' => 1,
+        ]), ['X-Requested-With' => 'XMLHttpRequest']);
+
+        $ajaxResponse->assertOk();
+        $partialHtml = (string) $ajaxResponse->json('html');
+        $this->assertStringContainsString($longName, $partialHtml);
+        $this->assertStringContainsString('kantin-search-card-head', $partialHtml);
+        $this->assertStringContainsString('flex-shrink-0 text-nowrap', $partialHtml);
+
+        $this->get(route('products.show', $product->slug))->assertOk()->assertSee($longName);
+    }
 }
