@@ -391,6 +391,372 @@
             background-color: var(--coop-card-bg);
             border-top: 1px solid var(--coop-border);
         }
+
+        /* Header Notification Bell Dropdown */
+        .notif-bell-dropdown {
+            position: relative;
+        }
+
+        .notif-bell-btn {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background-color: rgba(255, 255, 255, 0.09);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+        }
+
+        .notif-bell-btn:hover,
+        .notif-bell-btn[aria-expanded="true"] {
+            background-color: rgba(255, 255, 255, 0.18);
+            border-color: rgba(252, 211, 77, 0.55);
+            color: #FCD34D;
+        }
+
+        .notif-bell-svg.is-ringing {
+            animation: notifBellRing 0.72s ease;
+            transform-origin: top center;
+        }
+
+        @keyframes notifBellRing {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(15deg); }
+            30% { transform: rotate(-13deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-7deg); }
+            75% { transform: rotate(4deg); }
+        }
+
+        .notif-bell-dot {
+            position: absolute;
+            top: 8px;
+            right: 9px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #EF4444;
+            border: 2px solid var(--coop-navy);
+            box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+        }
+
+        .notif-bell-dot::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background-color: rgba(239, 68, 68, 0.55);
+            animation: notifDotPulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes notifDotPulse {
+            0% { transform: scale(0.75); opacity: 0.85; }
+            75%, 100% { transform: scale(1.9); opacity: 0; }
+        }
+
+        .notif-dropdown-menu {
+            width: 390px;
+            max-width: calc(100vw - 1.25rem);
+            margin-top: 0.6rem !important;
+            border: 1px solid var(--coop-border);
+            border-radius: 14px;
+            background-color: var(--coop-card-bg);
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+            overflow: hidden;
+            z-index: 1060;
+        }
+
+        .notif-dropdown-accent {
+            height: 3px;
+            background: linear-gradient(90deg, var(--coop-navy) 0%, #D97706 100%);
+        }
+
+        .notif-dropdown-header {
+            padding: 0.9rem 1rem 0.75rem;
+            border-bottom: 1px solid var(--coop-border);
+            background-color: var(--coop-surface);
+        }
+
+        .notif-icon-action {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: 1px solid var(--coop-border);
+            background-color: var(--coop-card-bg);
+            color: var(--coop-text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .notif-icon-action:hover {
+            border-color: var(--coop-navy);
+            color: var(--coop-text-main);
+        }
+
+        .notif-icon-action.is-spinning .notif-refresh-icon {
+            animation: notifSpin 0.55s linear infinite;
+        }
+
+        @keyframes notifSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .notif-mark-all-btn {
+            border: 1px solid var(--coop-border);
+            background-color: var(--coop-card-bg);
+            color: var(--coop-text-main);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.28rem 0.55rem;
+            border-radius: 7px;
+            min-height: 30px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .notif-mark-all-btn:hover:not(:disabled) {
+            border-color: var(--coop-navy);
+            background-color: var(--coop-amber-bg);
+        }
+
+        .notif-mark-all-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .notif-filter-strip {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.35rem;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+
+        .notif-filter-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .notif-filter-pill {
+            border: 1px solid var(--coop-border);
+            background-color: var(--coop-card-bg);
+            color: var(--coop-text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.26rem 0.6rem;
+            border-radius: 999px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .notif-filter-pill:hover {
+            color: var(--coop-text-main);
+            border-color: var(--coop-navy);
+        }
+
+        .notif-filter-pill.is-active {
+            background-color: var(--coop-navy);
+            border-color: var(--coop-navy);
+            color: #FFFFFF;
+        }
+
+        .notif-feed-scroll {
+            max-height: 350px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .notif-feed-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--coop-border);
+            transition: background-color 0.15s ease;
+        }
+
+        .notif-feed-item:last-child {
+            border-bottom: 0;
+        }
+
+        .notif-feed-item.is-unread {
+            background-color: var(--coop-amber-bg);
+            box-shadow: inset 3px 0 0 #D97706;
+        }
+
+        .notif-feed-item.is-read {
+            background-color: var(--coop-card-bg);
+        }
+
+        .notif-feed-item:hover {
+            background-color: var(--coop-surface);
+        }
+
+        .notif-item-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .notif-item-icon.is-amber {
+            background-color: rgba(217, 119, 6, 0.16);
+            color: #B45309;
+        }
+
+        [data-bs-theme="dark"] .notif-item-icon.is-amber { color: #FBBF24; }
+
+        .notif-item-icon.is-sky {
+            background-color: rgba(2, 132, 199, 0.16);
+            color: #0369A1;
+        }
+
+        [data-bs-theme="dark"] .notif-item-icon.is-sky { color: #38BDF8; }
+
+        .notif-item-icon.is-green {
+            background-color: rgba(21, 115, 71, 0.15);
+            color: #157347;
+        }
+
+        [data-bs-theme="dark"] .notif-item-icon.is-green { color: #4ADE80; }
+
+        .notif-item-icon.is-gold {
+            background-color: rgba(27, 54, 93, 0.14);
+            color: var(--coop-navy);
+        }
+
+        [data-bs-theme="dark"] .notif-item-icon.is-gold { color: #93C5FD; }
+
+        .notif-item-icon.is-muted {
+            background-color: rgba(100, 116, 139, 0.15);
+            color: var(--coop-text-muted);
+        }
+
+        .notif-item-body {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .notif-item-unread-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #EF4444;
+            flex-shrink: 0;
+        }
+
+        .notif-item-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--coop-text-main);
+            line-height: 1.3;
+            margin-bottom: 0.2rem;
+            word-break: break-word;
+        }
+
+        .notif-item-msg {
+            font-size: 0.76rem;
+            color: var(--coop-text-muted);
+            line-height: 1.42;
+            word-break: break-word;
+        }
+
+        .notif-item-time {
+            font-size: 0.7rem;
+            color: var(--coop-text-muted);
+        }
+
+        .notif-item-ghost-btn {
+            border: 1px solid var(--coop-border);
+            background-color: var(--coop-card-bg);
+            color: var(--coop-text-muted);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .notif-item-ghost-btn:hover {
+            color: var(--coop-text-main);
+            border-color: var(--coop-navy);
+        }
+
+        .notif-item-open-btn {
+            border: 0;
+            background-color: var(--coop-navy);
+            color: #FFFFFF;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .notif-item-open-btn:hover {
+            background-color: var(--coop-navy-hover);
+        }
+
+        .notif-empty-state {
+            padding: 2rem 1.25rem;
+            text-align: center;
+            color: var(--coop-text-muted);
+        }
+
+        .notif-dropdown-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.65rem 1rem;
+            border-top: 1px solid var(--coop-border);
+            background-color: var(--coop-surface);
+        }
+
+        .notif-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #22C55E;
+            display: inline-block;
+        }
+
+        @media (max-width: 575.98px) {
+            .notif-bell-dropdown {
+                position: static;
+            }
+
+            .notif-dropdown-menu {
+                left: 0.75rem !important;
+                right: 0.75rem !important;
+                width: auto !important;
+                max-width: none !important;
+                transform: none !important;
+                top: calc(100% + 0.35rem) !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .notif-bell-dot::after,
+            .notif-bell-svg.is-ringing,
+            .notif-icon-action.is-spinning .notif-refresh-icon {
+                animation: none !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -424,10 +790,18 @@
             </div>
         </div>
 
-        <!-- Baris Utama: Brand, Menu Navigasi, dan Profil Pengguna -->
+        <!-- Baris Utama: Brand, Menu Navigasi, Lonceng Notifikasi, dan Profil Pengguna -->
         <nav class="navbar navbar-expand-xl navbar-coop py-2" aria-label="Navigasi Utama">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2 py-1 me-2 me-xxl-3" href="{{ auth()->check() && auth()->user()->isPenjual() ? route('penjual.dashboard') : route('home') }}">
+            <div class="container position-relative">
+                @php
+                    $navUser = auth()->user();
+                    $showHeaderBell = $navUser && ($navUser->isPembeli() || $navUser->isPenjual());
+                    $navCartCount = $navUser && $navUser->isPembeli()
+                        ? (int) \App\Models\CartItem::where('user_id', $navUser->id)->sum('quantity')
+                        : 0;
+                @endphp
+
+                <a class="navbar-brand d-flex align-items-center gap-2 py-1 me-2 me-xxl-3 order-0" href="{{ $navUser && $navUser->isPenjual() ? route('penjual.dashboard') : route('home') }}">
                     <img
                         src="{{ asset('images/logo-unsada.png') }}"
                         alt="Logo Universitas Darma Persada"
@@ -439,8 +813,12 @@
                     </span>
                 </a>
 
+                @if ($showHeaderBell)
+                    @include('partials.notification-bell-dropdown')
+                @endif
+
                 <button
-                    class="navbar-toggler border-light text-white px-2"
+                    class="navbar-toggler border-light text-white px-2 order-2 {{ $showHeaderBell ? '' : 'ms-auto' }}"
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#mainNavbar"
@@ -451,9 +829,9 @@
                     <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
                 </button>
 
-                <div class="collapse navbar-collapse" id="mainNavbar">
+                <div class="collapse navbar-collapse order-4 order-xl-1 flex-xl-grow-1" id="mainNavbar">
                     <ul class="navbar-nav me-auto my-2 my-xl-0 gap-1 gap-xl-0 gap-xxl-1">
-                        @if (! auth()->check() || ! auth()->user()->isPenjual())
+                        @if (! $navUser || ! $navUser->isPenjual())
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
                                     Beranda
@@ -471,28 +849,7 @@
                             </li>
                         @endif
 
-                        @auth
-                            @php
-                                $navUser = auth()->user();
-                                $navCartCount = $navUser->isPembeli()
-                                    ? (int) \App\Models\CartItem::where('user_id', $navUser->id)->sum('quantity')
-                                    : 0;
-                                $navUnreadPembeli = $navUser->isPembeli()
-                                    ? \App\Models\OrderNotification::where('user_id', $navUser->id)
-                                        ->where('role_context', 'pembeli')
-                                        ->whereIn('order_status', \App\Models\OrderNotification::allowedTypesForContext('pembeli'))
-                                        ->where('is_read', false)
-                                        ->count()
-                                    : 0;
-                                $navUnreadPenjual = $navUser->isPenjual()
-                                    ? \App\Models\OrderNotification::where('user_id', $navUser->id)
-                                        ->where('role_context', 'penjual')
-                                        ->whereIn('order_status', \App\Models\OrderNotification::allowedTypesForContext('penjual'))
-                                        ->where('is_read', false)
-                                        ->count()
-                                    : 0;
-                            @endphp
-
+                        @if ($navUser)
                             @if ($navUser->isAdmin())
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.booths.*') || request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
@@ -513,7 +870,6 @@
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('penjual.dashboard') ? 'active' : '' }}" href="{{ route('penjual.dashboard') }}">
                                         Dashboard
-                                        <span class="badge bg-danger ms-1 {{ $navUnreadPenjual > 0 ? '' : 'd-none' }}" data-nav-notif-badge="penjual">{{ $navUnreadPenjual }}</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -545,7 +901,6 @@
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('pembeli.dashboard') ? 'active' : '' }}" href="{{ route('pembeli.dashboard') }}">
                                         Dashboard
-                                        <span class="badge bg-danger ms-1 {{ $navUnreadPembeli > 0 ? '' : 'd-none' }}" data-nav-notif-badge="pembeli">{{ $navUnreadPembeli }}</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -567,11 +922,11 @@
                                     </a>
                                 </li>
                             @endif
-                        @endauth
+                        @endif
                     </ul>
 
-                    <!-- Panel Kanan: Aksi Login/Register atau Identitas Akun Aktif -->
-                    <div class="navbar-account-panel">
+                    <!-- Panel Akun Versi Mobile (Di dalam menu collapse) -->
+                    <div class="navbar-account-panel d-xl-none">
                         @guest
                             <a href="{{ route('login') }}" class="btn btn-sm btn-outline-light fw-semibold px-3 text-nowrap">
                                 Masuk
@@ -582,14 +937,14 @@
                         @else
                             <div class="user-chip">
                                 <span class="user-avatar-initial" aria-hidden="true">
-                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                    {{ strtoupper(substr($navUser->name, 0, 1)) }}
                                 </span>
                                 <div class="user-chip-meta">
-                                    <span class="user-name-truncate" title="{{ auth()->user()->name }}">
-                                        {{ auth()->user()->name }}
+                                    <span class="user-name-truncate" title="{{ $navUser->name }}">
+                                        {{ $navUser->name }}
                                     </span>
                                     <span class="user-role-label">
-                                        {{ auth()->user()->role === 'admin' ? 'Kepala Koperasi' : auth()->user()->role }}
+                                        {{ $navUser->role === 'admin' ? 'Kepala Koperasi' : $navUser->role }}
                                     </span>
                                 </div>
                             </div>
@@ -602,6 +957,39 @@
                             </form>
                         @endguest
                     </div>
+                </div>
+
+                <!-- Panel Kanan Versi Desktop: Identitas Akun & Keluar (Di samping Lonceng Notifikasi) -->
+                <div class="navbar-account-panel d-none d-xl-flex order-xl-3 ms-xl-0">
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-sm btn-outline-light fw-semibold px-3 text-nowrap">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}" class="btn btn-sm btn-warning text-dark fw-bold px-3 text-nowrap">
+                            Daftar Akun
+                        </a>
+                    @else
+                        <div class="user-chip">
+                            <span class="user-avatar-initial" aria-hidden="true">
+                                {{ strtoupper(substr($navUser->name, 0, 1)) }}
+                            </span>
+                            <div class="user-chip-meta">
+                                <span class="user-name-truncate" title="{{ $navUser->name }}">
+                                    {{ $navUser->name }}
+                                </span>
+                                <span class="user-role-label">
+                                    {{ $navUser->role === 'admin' ? 'Kepala Koperasi' : $navUser->role }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('logout') }}" method="POST" class="d-inline-flex m-0 flex-shrink-0">
+                            @csrf
+                            <button type="submit" class="btn btn-coop-logout">
+                                Keluar
+                            </button>
+                        </form>
+                    @endguest
                 </div>
             </div>
         </nav>

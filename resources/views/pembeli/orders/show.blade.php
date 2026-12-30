@@ -200,8 +200,12 @@
                 <div class="fw-semibold">{{ $order->ordered_at?->format('d M Y, H:i') }} WIB</div>
             </div>
             <div class="small mb-2">
-                <div class="text-muted-coop">Metode Pembayaran yang Dipilih</div>
+                <div class="text-muted-coop">Metode Pembayaran</div>
                 <div class="fw-semibold">{{ $order->paymentMethodLabel() }}</div>
+            </div>
+            <div class="small mb-2">
+                <div class="text-muted-coop">Metode Pengambilan</div>
+                <div class="fw-semibold">{{ $order->deliveryMethodLabel() }}</div>
             </div>
             @if ($order->booth->bank_account)
                 <div class="small mb-2">
@@ -219,28 +223,33 @@
             </div>
 
             <div class="border-top pt-3">
-                <div class="small fw-bold mb-2">Bukti Pembayaran / Transfer Anda:</div>
+                <div class="small fw-bold mb-2">{{ $order->proofTitleLabel() }}:</div>
                 @if ($order->paymentProofUrl())
+                    @if ($order->usesIdentityProof())
+                        <div class="alert alert-warning border-0 py-2 px-3 small mb-2">
+                            Verifikasi penerima pesanan untuk <strong>Bayar Tunai + Delivery</strong>. Siapkan uang tunai sesuai total saat pesanan diantar.
+                        </div>
+                    @endif
                     <div class="text-center p-2 rounded border bg-body-tertiary mb-2">
                         <img
                             src="{{ $order->paymentProofUrl() }}"
-                            alt="Bukti Pembayaran {{ $order->order_code }}"
+                            alt="{{ $order->proofTitleLabel() }} {{ $order->order_code }}"
                             class="img-fluid rounded border"
                             style="max-height: 220px; object-fit: contain;"
                         >
                     </div>
                     <div class="d-grid">
                         <a href="{{ $order->paymentProofUrl() }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary justify-content-center">
-                            Lihat Bukti Pembayaran Ukuran Penuh
+                            Lihat {{ $order->usesIdentityProof() ? 'Foto Bukti Diri' : 'Bukti Pembayaran' }} Ukuran Penuh
                         </a>
                     </div>
-                @elseif ($order->payment_method === \App\Models\Order::PAYMENT_TUNAI)
+                @elseif ($order->isCashPayment() && ! $order->isDelivery())
                     <div class="p-3 rounded border bg-success-subtle text-success-emphasis small">
-                        <strong>Bayar di Tempat (Tunai di Warung):</strong> Tidak memerlukan unggah bukti transfer. Silakan bayar langsung di kasir warung saat mengambil pesanan.
+                        <strong>Bayar Tunai (Ambil di Tempat):</strong> Tidak memerlukan unggah bukti. Silakan bayar langsung di kasir warung saat mengambil pesanan.
                     </div>
                 @else
                     <div class="p-2 rounded border bg-body-tertiary text-center small text-muted-coop">
-                        Tidak ada lampiran bukti pembayaran.
+                        Tidak ada lampiran bukti.
                     </div>
                 @endif
             </div>

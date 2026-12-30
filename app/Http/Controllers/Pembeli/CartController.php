@@ -174,14 +174,21 @@ class CartController extends Controller
             'cart_item_ids' => ['required', 'array', 'min:1'],
             'cart_item_ids.*' => ['required', 'integer'],
             'payment_method' => ['required', 'string', Rule::in(Order::allowedPaymentMethods())],
+            'delivery_method' => ['nullable', 'string', Rule::in(Order::allowedDeliveryMethods())],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'booth_id.required' => 'Warung tujuan checkout tidak valid.',
             'cart_item_ids.required' => 'Silakan centang minimal satu produk pada warung ini sebelum lanjut ke pembayaran.',
             'cart_item_ids.min' => 'Silakan centang minimal satu produk sebelum lanjut ke pembayaran.',
-            'payment_method.required' => 'Pilih metode pembayaran atau pengantaran terlebih dahulu.',
-            'payment_method.in' => 'Pilihan metode pembayaran atau pengantaran tidak valid.',
+            'payment_method.required' => 'Pilih metode pembayaran terlebih dahulu.',
+            'payment_method.in' => 'Pilihan metode pembayaran tidak valid.',
+            'delivery_method.in' => 'Pilihan metode pengambilan atau pengantaran tidak valid.',
         ]);
+
+        [$paymentMethod, $deliveryMethod] = Order::normalizePaymentAndDelivery(
+            $validated['payment_method'],
+            $validated['delivery_method'] ?? null
+        );
 
         $booth = Booth::with('user')->findOrFail((int) $validated['booth_id']);
 
@@ -191,10 +198,10 @@ class CartController extends Controller
                 ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang tutup sehingga belum dapat menerima pesanan.');
         }
 
-        if ($validated['payment_method'] === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+        if ($paymentMethod === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
             return redirect()
                 ->route('pembeli.cart.index')
-                ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar di Tempat (Tunai). Silakan pilih Transfer / QRIS atau Delivery.');
+                ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar Tunai. Silakan pilih QRIS / Transfer.');
         }
 
         $selectedCartItems = CartItem::query()
@@ -244,14 +251,15 @@ class CartController extends Controller
             ];
         }
 
-        $deliveryFee = Order::resolveDeliveryFee($validated['payment_method'], $booth);
+        $deliveryFee = Order::resolveDeliveryFee($paymentMethod, $booth, $deliveryMethod);
         $calculatedTotal = $productsSubtotal + $deliveryFee;
 
         $request->session()->put('order_preview', [
             'booth_id' => $booth->id,
             'from_cart' => true,
             'cart_item_ids' => $selectedCartItems->pluck('id')->all(),
-            'payment_method' => $validated['payment_method'],
+            'payment_method' => $paymentMethod,
+            'delivery_method' => $deliveryMethod,
             'notes' => $validated['notes'] ?? null,
             'items' => $summaryItems,
             'subtotal_products' => $productsSubtotal,

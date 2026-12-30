@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -67,6 +68,37 @@ class OrderNotification extends Model
         ];
     }
 
+    /**
+     * Mengambil daftar notifikasi terbaru yang relevan untuk pengguna sesuai peran.
+     *
+     * @return Collection<int, OrderNotification>
+     */
+    public static function recentForUser(User $user, string $context, int $limit = 15): Collection
+    {
+        return self::query()
+            ->with('order')
+            ->where('user_id', $user->id)
+            ->where('role_context', $context)
+            ->whereIn('order_status', self::allowedTypesForContext($context))
+            ->latest()
+            ->latest('id')
+            ->take($limit)
+            ->get();
+    }
+
+    /**
+     * Menghitung jumlah notifikasi yang belum dibaca untuk pengguna sesuai peran.
+     */
+    public static function unreadCountForUser(User $user, string $context): int
+    {
+        return self::query()
+            ->where('user_id', $user->id)
+            ->where('role_context', $context)
+            ->whereIn('order_status', self::allowedTypesForContext($context))
+            ->where('is_read', false)
+            ->count();
+    }
+
     public function statusLabel(): string
     {
         return match ($this->order_status) {
@@ -94,13 +126,19 @@ class OrderNotification extends Model
 
         // 1. Notifikasi Pesanan Masuk untuk Penjual
         if ($order->booth && $order->booth->user_id) {
+            $verificationHint = $order->usesIdentityProof()
+                ? 'Segera periksa foto bukti diri penerima (selfie) dan proses pesanan untuk pengantaran tunai.'
+                : ($order->isCashPayment()
+                    ? 'Pembayaran dilakukan tunai langsung di warung saat pesanan diambil.'
+                    : 'Segera periksa bukti pembayaran dan proses pesanan.');
+
             self::create([
                 'user_id' => $order->booth->user_id,
                 'order_id' => $order->id,
                 'role_context' => self::CONTEXT_PENJUAL,
                 'order_status' => Order::STATUS_PESANAN,
                 'title' => 'Pesanan Masuk: '.$order->order_code,
-                'message' => $buyerName.' memesan '.$totalQty.' item ('.$formattedTotal.') via '.$order->paymentMethodLabel().'. Segera periksa bukti bayar dan proses pesanan.',
+                'message' => $buyerName.' memesan '.$totalQty.' item ('.$formattedTotal.') via '.$order->paymentSummaryLabel().'. '.$verificationHint,
                 'action_url' => route('penjual.orders.show', $order),
                 'is_read' => false,
             ]);

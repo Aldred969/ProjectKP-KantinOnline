@@ -21,6 +21,10 @@ class Order extends Model
 
     public const PAYMENT_DELIVERY = 'Delivery / Diantarkan';
 
+    public const DELIVERY_PICKUP = 'pickup';
+
+    public const DELIVERY_DIANTARKAN = 'delivery';
+
     public const DELIVERY_FEE = 1500.0;
 
     protected $fillable = [
@@ -31,6 +35,7 @@ class Order extends Model
         'total_price',
         'status',
         'payment_method',
+        'delivery_method',
         'payment_proof',
         'notes',
         'ordered_at',
@@ -54,13 +59,71 @@ class Order extends Model
         ];
     }
 
+    public static function allowedDeliveryMethods(): array
+    {
+        return [
+            self::DELIVERY_PICKUP,
+            self::DELIVERY_DIANTARKAN,
+        ];
+    }
+
+    /**
+     * Menormalkan kombinasi metode pembayaran dan pengantaran,
+     * termasuk kompatibilitas mundur jika payload lama mengirim PAYMENT_DELIVERY.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function normalizePaymentAndDelivery(string $paymentMethod, ?string $deliveryMethod = null): array
+    {
+        $normalizedDelivery = in_array($deliveryMethod, self::allowedDeliveryMethods(), true)
+            ? $deliveryMethod
+            : self::DELIVERY_PICKUP;
+
+        if ($paymentMethod === self::PAYMENT_DELIVERY) {
+            return [self::PAYMENT_TRANSFER, self::DELIVERY_DIANTARKAN];
+        }
+
+        return [$paymentMethod, $normalizedDelivery];
+    }
+
+    /**
+     * Menentukan apakah kombinasi pembayaran dan pengambilan wajib mengunggah lampiran gambar:
+     * - QRIS / Transfer (Ambil di Tempat / Delivery): wajib Bukti Pembayaran / Transfer.
+     * - Bayar Tunai + Delivery: wajib Foto Bukti Diri Penerima (Selfie).
+     * - Bayar Tunai + Ambil di Tempat: tidak wajib mengunggah bukti.
+     */
+    public static function requiresProof(string $paymentMethod, string $deliveryMethod): bool
+    {
+        if ($paymentMethod === self::PAYMENT_TUNAI && $deliveryMethod === self::DELIVERY_PICKUP) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Menentukan apakah lampiran yang diminta berupa Foto Bukti Diri (Selfie) penerima pesanan.
+     */
+    public static function requiresIdentitySelfie(string $paymentMethod, string $deliveryMethod): bool
+    {
+        return $paymentMethod === self::PAYMENT_TUNAI && $deliveryMethod === self::DELIVERY_DIANTARKAN;
+    }
+
     public static function formatPaymentMethod(?string $method): string
     {
         return match ($method) {
-            self::PAYMENT_TUNAI => 'Bayar di Tempat (Tunai di Warung)',
-            self::PAYMENT_TRANSFER => 'Transfer / QRIS Warung',
+            self::PAYMENT_TUNAI => 'Bayar Tunai',
+            self::PAYMENT_TRANSFER => 'QRIS / Transfer',
+            self::PAYMENT_DELIVERY => 'QRIS / Transfer',
             default => (string) ($method ?? '-'),
         };
+    }
+
+    public static function formatDeliveryMethod(?string $method): string
+    {
+        return $method === self::DELIVERY_DIANTARKAN
+            ? 'Delivery / Diantarkan'
+            : 'Ambil di Tempat';
     }
 
     public function paymentMethodLabel(): string
@@ -68,9 +131,22 @@ class Order extends Model
         return self::formatPaymentMethod($this->payment_method);
     }
 
-    public static function resolveDeliveryFee(string $paymentMethod, ?Booth $booth = null): float
+    public function deliveryMethodLabel(): string
     {
-        if ($paymentMethod !== self::PAYMENT_DELIVERY) {
+        return $this->isDelivery() ? 'Delivery / Diantarkan' : 'Ambil di Tempat';
+    }
+
+    public function paymentSummaryLabel(): string
+    {
+        return $this->paymentMethodLabel().' ('.$this->deliveryMethodLabel().')';
+    }
+
+    public static function resolveDeliveryFee(string $paymentMethod, ?Booth $booth = null, ?string $deliveryMethod = null): float
+    {
+        $isDelivery = $deliveryMethod === self::DELIVERY_DIANTARKAN
+            || $paymentMethod === self::PAYMENT_DELIVERY;
+
+        if (! $isDelivery) {
             return 0.0;
         }
 
@@ -83,7 +159,26 @@ class Order extends Model
 
     public function isDelivery(): bool
     {
-        return $this->payment_method === self::PAYMENT_DELIVERY || (float) $this->delivery_fee > 0;
+        return $this->delivery_method === self::DELIVERY_DIANTARKAN
+            || $this->payment_method === self::PAYMENT_DELIVERY
+            || (float) $this->delivery_fee > 0;
+    }
+
+    public function isCashPayment(): bool
+    {
+        return $this->payment_method === self::PAYMENT_TUNAI;
+    }
+
+    public function usesIdentityProof(): bool
+    {
+        return $this->isCashPayment() && $this->isDelivery();
+    }
+
+    public function proofTitleLabel(): string
+    {
+        return $this->usesIdentityProof()
+            ? 'Foto Bukti Diri Penerima (Selfie)'
+            : 'Bukti Pembayaran / Transfer';
     }
 
     public function productsSubtotal(): float

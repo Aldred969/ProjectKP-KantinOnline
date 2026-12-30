@@ -71,13 +71,6 @@
     </div>
 </div>
 
-<!-- Panel Notifikasi Pesanan Masuk & Perubahan Status Penjual -->
-@include('partials.order-notifications-panel', [
-    'context' => \App\Models\OrderNotification::CONTEXT_PENJUAL,
-    'notifications' => $notifications ?? collect(),
-    'unreadNotificationsCount' => $unreadNotificationsCount ?? 0,
-])
-
 <!-- Bagian 1: Daftar 5 Pesanan Masuk Online Terbaru -->
 <div class="card card-coop shadow-sm p-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">

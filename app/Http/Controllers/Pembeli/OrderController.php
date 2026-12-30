@@ -32,13 +32,20 @@ class OrderController extends Controller
             'items' => ['required', 'array'],
             'items.*' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'payment_method' => ['required', 'string', Rule::in(Order::allowedPaymentMethods())],
+            'delivery_method' => ['nullable', 'string', Rule::in(Order::allowedDeliveryMethods())],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'booth_id.required' => 'Warung tujuan pemesanan tidak valid.',
             'items.required' => 'Silakan pilih minimal satu produk untuk dipesan.',
-            'payment_method.required' => 'Silakan pilih metode pembayaran atau pengantaran.',
-            'payment_method.in' => 'Pilihan metode pembayaran atau pengantaran tidak valid.',
+            'payment_method.required' => 'Silakan pilih metode pembayaran.',
+            'payment_method.in' => 'Pilihan metode pembayaran tidak valid.',
+            'delivery_method.in' => 'Pilihan metode pengambilan atau pengantaran tidak valid.',
         ]);
+
+        [$paymentMethod, $deliveryMethod] = Order::normalizePaymentAndDelivery(
+            $validated['payment_method'],
+            $validated['delivery_method'] ?? null
+        );
 
         $booth = Booth::with('user')->findOrFail((int) $validated['booth_id']);
 
@@ -46,10 +53,10 @@ class OrderController extends Controller
             return back()->with('error', 'Maaf, Warung "'.$booth->name.'" sedang tutup sehingga belum dapat menerima pesanan.');
         }
 
-        if ($validated['payment_method'] === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+        if ($paymentMethod === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
             return back()
                 ->withInput()
-                ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar di Tempat (Tunai). Silakan pilih Transfer / QRIS atau Delivery.');
+                ->with('error', 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar Tunai. Silakan pilih QRIS / Transfer.');
         }
 
         // Saring hanya produk dengan jumlah > 0
@@ -113,13 +120,14 @@ class OrderController extends Controller
         }
 
         // Hitung biaya pengantaran sesuai tarif delivery masing-masing warung
-        $deliveryFee = Order::resolveDeliveryFee($validated['payment_method'], $booth);
+        $deliveryFee = Order::resolveDeliveryFee($paymentMethod, $booth, $deliveryMethod);
         $calculatedTotal = $productsSubtotal + $deliveryFee;
 
         $request->session()->put('order_preview', [
             'booth_id' => $booth->id,
             'from_cart' => false,
-            'payment_method' => $validated['payment_method'],
+            'payment_method' => $paymentMethod,
+            'delivery_method' => $deliveryMethod,
             'notes' => $validated['notes'] ?? null,
             'items' => $summaryItems,
             'subtotal_products' => $productsSubtotal,
@@ -157,32 +165,53 @@ class OrderController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $requiresProof = $request->input('payment_method') !== Order::PAYMENT_TUNAI;
+        [$rawPaymentMethod, $rawDeliveryMethod] = Order::normalizePaymentAndDelivery(
+            (string) $request->input('payment_method', ''),
+            $request->input('delivery_method')
+        );
+
+        $requiresProof = Order::requiresProof($rawPaymentMethod, $rawDeliveryMethod);
+        $isSelfieProof = Order::requiresIdentitySelfie($rawPaymentMethod, $rawDeliveryMethod);
 
         $validated = $request->validate([
             'booth_id' => ['required', 'integer', 'exists:booths,id'],
             'items' => ['required', 'array', 'min:1'],
             'items.*' => ['required', 'integer', 'min:1', 'max:1000'],
             'payment_method' => ['required', 'string', Rule::in(Order::allowedPaymentMethods())],
+            'delivery_method' => ['nullable', 'string', Rule::in(Order::allowedDeliveryMethods())],
             'payment_proof' => [$requiresProof ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'booth_id.required' => 'Warung tujuan tidak valid.',
             'items.required' => 'Rincian produk pesanan tidak boleh kosong.',
             'payment_method.required' => 'Metode pembayaran wajib dipilih.',
-            'payment_method.in' => 'Metode pembayaran atau pengantaran tidak valid.',
-            'payment_proof.required' => 'Silakan unggah foto/screenshot bukti pembayaran atau transfer terlebih dahulu sebelum mengonfirmasi pesanan.',
-            'payment_proof.image' => 'File bukti pembayaran harus berupa gambar atau screenshot.',
-            'payment_proof.mimes' => 'Format gambar bukti pembayaran harus JPG, JPEG, PNG, atau WEBP.',
-            'payment_proof.max' => 'Ukuran gambar bukti pembayaran maksimal 2 MB (2048 KB).',
+            'payment_method.in' => 'Metode pembayaran tidak valid.',
+            'delivery_method.in' => 'Metode pengambilan atau pengantaran tidak valid.',
+            'payment_proof.required' => $isSelfieProof
+                ? 'Untuk pesanan Bayar Tunai dengan Delivery, silakan unggah foto bukti diri penerima (foto selfie) terlebih dahulu sebelum mengonfirmasi pesanan.'
+                : 'Silakan unggah foto/screenshot bukti pembayaran atau transfer terlebih dahulu sebelum mengonfirmasi pesanan.',
+            'payment_proof.image' => $isSelfieProof
+                ? 'File bukti diri penerima harus berupa foto atau gambar.'
+                : 'File bukti pembayaran harus berupa gambar atau screenshot.',
+            'payment_proof.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'payment_proof.max' => 'Ukuran gambar maksimal 2 MB (2048 KB).',
         ]);
 
+        [$paymentMethod, $deliveryMethod] = Order::normalizePaymentAndDelivery(
+            $validated['payment_method'],
+            $validated['delivery_method'] ?? null
+        );
+
+        $proofDirectory = Order::requiresIdentitySelfie($paymentMethod, $deliveryMethod)
+            ? 'identity-proofs'
+            : 'payment-proofs';
+
         $paymentProofPath = $request->hasFile('payment_proof')
-            ? $request->file('payment_proof')->store('payment-proofs', 'public')
+            ? $request->file('payment_proof')->store($proofDirectory, 'public')
             : null;
 
         try {
-            $order = DB::transaction(function () use ($validated, $paymentProofPath) {
+            $order = DB::transaction(function () use ($validated, $paymentMethod, $deliveryMethod, $paymentProofPath) {
                 $booth = Booth::query()
                     ->lockForUpdate()
                     ->findOrFail((int) $validated['booth_id']);
@@ -193,9 +222,9 @@ class OrderController extends Controller
                     ]);
                 }
 
-                if ($validated['payment_method'] === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
+                if ($paymentMethod === Order::PAYMENT_TUNAI && ! $booth->allowsCashOnSite()) {
                     throw ValidationException::withMessages([
-                        'payment_method' => 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar di Tempat (Tunai). Silakan pilih Transfer / QRIS atau Delivery.',
+                        'payment_method' => 'Maaf, Warung "'.$booth->name.'" sedang menonaktifkan pilihan Bayar Tunai. Silakan pilih QRIS / Transfer.',
                     ]);
                 }
 
@@ -255,7 +284,7 @@ class OrderController extends Controller
                 }
 
                 // Hitung biaya delivery di sisi server berdasarkan tarif delivery warung yang dipilih
-                $deliveryFee = Order::resolveDeliveryFee($validated['payment_method'], $booth);
+                $deliveryFee = Order::resolveDeliveryFee($paymentMethod, $booth, $deliveryMethod);
                 $trustedTotalPrice = $productsSubtotal + $deliveryFee;
 
                 $orderCode = $this->generateUniqueOrderCode();
@@ -267,7 +296,8 @@ class OrderController extends Controller
                     'delivery_fee' => $deliveryFee,
                     'total_price' => $trustedTotalPrice,
                     'status' => Order::STATUS_PESANAN,
-                    'payment_method' => $validated['payment_method'],
+                    'payment_method' => $paymentMethod,
+                    'delivery_method' => $deliveryMethod,
                     'payment_proof' => $paymentProofPath,
                     'notes' => $validated['notes'] ?? null,
                     'ordered_at' => now(),
@@ -310,9 +340,13 @@ class OrderController extends Controller
 
         $request->session()->forget('order_preview');
 
-        $successMessage = $paymentProofPath
-            ? 'Pesanan berhasil dibuat dengan kode '.$order->order_code.' beserta bukti pembayaran Anda!'
-            : 'Pesanan berhasil dibuat dengan kode '.$order->order_code.'. Silakan bayar tunai langsung di kasir warung saat pesanan siap diambil.';
+        if ($order->usesIdentityProof()) {
+            $successMessage = 'Pesanan berhasil dibuat dengan kode '.$order->order_code.' beserta foto bukti diri penerima Anda. Siapkan pembayaran tunai saat pesanan diantarkan.';
+        } elseif ($paymentProofPath) {
+            $successMessage = 'Pesanan berhasil dibuat dengan kode '.$order->order_code.' beserta bukti pembayaran Anda!';
+        } else {
+            $successMessage = 'Pesanan berhasil dibuat dengan kode '.$order->order_code.'. Silakan bayar tunai langsung di kasir warung saat pesanan siap diambil.';
+        }
 
         return redirect()
             ->route('pembeli.orders.show', $order)

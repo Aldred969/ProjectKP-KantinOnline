@@ -8,7 +8,7 @@
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 0.75rem;
-        margin-bottom: 1.75rem;
+        margin-bottom: 1.5rem;
     }
 
     .checkout-step {
@@ -45,16 +45,60 @@
         color: #FFFFFF;
     }
 
+    .cart-booth-card {
+        background-color: var(--coop-card-bg);
+        border: 1px solid var(--coop-border);
+        border-radius: 14px;
+        box-shadow: var(--coop-shadow-sm);
+        overflow: hidden;
+    }
+
+    .cart-booth-header {
+        padding: 1.15rem 1.35rem;
+        border-bottom: 1px solid var(--coop-border);
+    }
+
+    .cart-booth-items {
+        padding: 1.15rem 1.35rem;
+    }
+
     .cart-item-row {
-        padding: 0.9rem;
-        border-radius: 10px;
+        padding: 0.9rem 1rem;
+        border-radius: 11px;
         background-color: var(--coop-surface);
         border: 1px solid var(--coop-border);
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .cart-item-info {
+        flex: 1 1 200px;
+        min-width: 0;
+    }
+
+    .cart-item-title {
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .cart-item-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    .cart-item-subtotal {
+        min-width: 108px;
+        text-align: right;
     }
 
     .cart-item-thumb {
-        width: 64px;
-        height: 64px;
+        width: 62px;
+        height: 62px;
         border-radius: 9px;
         object-fit: cover;
         flex-shrink: 0;
@@ -62,8 +106,8 @@
     }
 
     .cart-item-thumb-fallback {
-        width: 64px;
-        height: 64px;
+        width: 62px;
+        height: 62px;
         border-radius: 9px;
         flex-shrink: 0;
         display: flex;
@@ -74,9 +118,125 @@
         color: var(--coop-text-muted);
     }
 
+    /* Panel Ringkasan Checkout Expandable (Turun / Naik) */
+    .cart-checkout-drawer {
+        border-top: 1px solid var(--coop-border);
+        background-color: var(--coop-surface);
+    }
+
+    .cart-checkout-bar {
+        padding: 1rem 1.35rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .cart-expand-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.55rem 0.9rem;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--coop-border);
+        background-color: var(--coop-card-bg);
+        color: var(--coop-text-main);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .cart-expand-toggle:hover {
+        border-color: var(--coop-navy);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .cart-expand-toggle[aria-expanded="true"] {
+        border-color: var(--coop-navy);
+        background-color: var(--coop-amber-bg);
+    }
+
+    .cart-expand-chevron {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background-color: var(--coop-surface);
+        border: 1px solid var(--coop-border);
+        color: var(--coop-text-main);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.24s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .cart-expand-toggle[aria-expanded="true"] .cart-expand-chevron {
+        transform: rotate(180deg);
+        background-color: var(--coop-navy);
+        border-color: var(--coop-navy);
+        color: #FFFFFF;
+    }
+
+    .cart-method-chip {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.14rem 0.5rem;
+        border-radius: 6px;
+        background-color: rgba(27, 54, 93, 0.1);
+        color: var(--coop-navy);
+    }
+
+    [data-bs-theme="dark"] .cart-method-chip {
+        background-color: rgba(147, 197, 253, 0.16);
+        color: #93C5FD;
+    }
+
+    .cart-checkout-body {
+        padding: 1.15rem 1.35rem 1.35rem;
+        border-top: 1px dashed var(--coop-border);
+        background-color: var(--coop-card-bg);
+    }
+
+    .cart-summary-breakdown {
+        background-color: var(--coop-surface);
+        border: 1px solid var(--coop-border);
+        border-radius: 11px;
+        padding: 0.95rem 1.1rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .cart-item-row {
+            flex-wrap: wrap;
+        }
+
+        .cart-item-controls {
+            width: 100%;
+            justify-content: space-between;
+            padding-top: 0.65rem;
+            border-top: 1px dashed var(--coop-border);
+        }
+    }
+
     @media (max-width: 767.98px) {
         .checkout-stepper {
             grid-template-columns: 1fr;
+        }
+
+        .cart-booth-header,
+        .cart-booth-items,
+        .cart-checkout-bar,
+        .cart-checkout-body {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .cart-expand-toggle {
+            width: 100%;
+            justify-content: space-between;
         }
     }
 </style>
@@ -88,7 +248,7 @@
         <span class="badge bg-primary mb-1">Tahap 1: Pilah Produk</span>
         <h1 class="h3 fw-bold mb-1">Keranjang Belanja Saya</h1>
         <p class="small text-muted-coop mb-0">
-            Pilih dan atur jumlah produk yang ingin dibeli pada tiap warung, lalu klik <strong>Lanjut ke Pembayaran</strong>. Satu transaksi checkout berlaku untuk satu warung.
+            Centang produk yang ingin dibeli pada tiap warung, buka <strong>Ringkasan Checkout</strong> untuk mengatur metode pembayaran, lalu lanjutkan ke pembayaran.
         </p>
     </div>
     <a href="{{ route('home') }}" class="btn btn-outline-primary">
@@ -148,11 +308,12 @@
                 $items = $group['items'];
                 $boothDeliveryFee = $booth->deliveryFeeAmount();
                 $formId = 'checkout-booth-' . $booth->id;
+                $collapseId = 'checkoutSummaryCollapse_' . $booth->id;
             @endphp
 
-            <section class="card card-coop shadow-sm p-4" data-cart-booth-card="{{ $booth->id }}" data-booth-delivery-fee="{{ $boothDeliveryFee }}">
+            <section class="cart-booth-card" data-cart-booth-card="{{ $booth->id }}" data-booth-delivery-fee="{{ $boothDeliveryFee }}">
                 <!-- Header Warung -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                <div class="cart-booth-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <h2 class="h5 fw-bold mb-0">
@@ -170,7 +331,7 @@
                             </span>
                         </div>
                         <div class="small text-muted-coop mt-1">
-                            Lokasi: {{ $booth->location ?: 'Area Koperasi UNSADA' }} •
+                            Lokasi: {{ $booth->location ?: 'Area Koperasi UNSADA' }} &middot;
                             <a href="{{ route('booths.show', $booth->slug) }}" class="text-decoration-none fw-semibold">
                                 Tambah menu lain dari warung ini
                             </a>
@@ -191,180 +352,224 @@
                     </div>
                 </div>
 
-                <div class="row g-4 align-items-start">
-                    <!-- Daftar Item Produk di Keranjang untuk Warung Ini -->
-                    <div class="col-lg-8">
-                        <div class="d-flex flex-column gap-3">
-                            @foreach ($items as $cartItem)
-                                @php
-                                    $product = $cartItem->product;
-                                    $isOrderable = $booth->is_open && $product->is_available && $product->stock >= $cartItem->quantity && $product->stock > 0;
-                                    $itemSubtotal = $cartItem->subtotal();
-                                @endphp
+                <!-- Daftar Item Produk (Lebar Penuh agar Rapi & Tidak Terpotong) -->
+                <div class="cart-booth-items">
+                    <div class="d-flex flex-column gap-3">
+                        @foreach ($items as $cartItem)
+                            @php
+                                $product = $cartItem->product;
+                                $isOrderable = $booth->is_open && $product->is_available && $product->stock >= $cartItem->quantity && $product->stock > 0;
+                                $itemSubtotal = $cartItem->subtotal();
+                            @endphp
 
-                                <div class="cart-item-row">
-                                    <div class="d-flex flex-wrap align-items-center gap-3">
-                                        <!-- Checkbox Pilah Produk untuk Checkout -->
-                                        <div class="form-check mb-0">
-                                            <input
-                                                type="checkbox"
-                                                name="cart_item_ids[]"
-                                                value="{{ $cartItem->id }}"
-                                                form="{{ $formId }}"
-                                                id="cart-item-{{ $cartItem->id }}"
-                                                class="form-check-input cart-item-checkbox"
-                                                data-booth-id="{{ $booth->id }}"
-                                                data-item-subtotal="{{ $itemSubtotal }}"
-                                                data-item-qty="{{ $cartItem->quantity }}"
-                                                {{ $isOrderable ? 'checked' : 'disabled' }}
-                                            >
-                                            <label class="visually-hidden" for="cart-item-{{ $cartItem->id }}">
-                                                Pilih {{ $product->name }} untuk dibeli
-                                            </label>
+                            <div class="cart-item-row">
+                                <!-- Checkbox Pilah Produk untuk Checkout -->
+                                <div class="form-check mb-0 flex-shrink-0">
+                                    <input
+                                        type="checkbox"
+                                        name="cart_item_ids[]"
+                                        value="{{ $cartItem->id }}"
+                                        form="{{ $formId }}"
+                                        id="cart-item-{{ $cartItem->id }}"
+                                        class="form-check-input cart-item-checkbox"
+                                        data-booth-id="{{ $booth->id }}"
+                                        data-item-subtotal="{{ $itemSubtotal }}"
+                                        data-item-qty="{{ $cartItem->quantity }}"
+                                        {{ $isOrderable ? 'checked' : 'disabled' }}
+                                    >
+                                    <label class="visually-hidden" for="cart-item-{{ $cartItem->id }}">
+                                        Pilih {{ $product->name }} untuk dibeli
+                                    </label>
+                                </div>
+
+                                <!-- Foto Produk -->
+                                <a href="{{ route('products.show', $product->slug) }}" class="text-decoration-none flex-shrink-0">
+                                    @if ($product->photoUrl())
+                                        <img
+                                            src="{{ $product->photoUrl() }}"
+                                            alt="Foto {{ $product->name }}"
+                                            class="cart-item-thumb"
+                                        >
+                                    @else
+                                        <div class="cart-item-thumb-fallback" aria-hidden="true">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                                <polyline points="21 15 16 10 5 21"/>
+                                            </svg>
                                         </div>
+                                    @endif
+                                </a>
 
-                                        <!-- Foto Produk -->
-                                        <a href="{{ route('products.show', $product->slug) }}" class="text-decoration-none">
-                                            @if ($product->photoUrl())
-                                                <img
-                                                    src="{{ $product->photoUrl() }}"
-                                                    alt="Foto {{ $product->name }}"
-                                                    class="cart-item-thumb"
-                                                >
-                                            @else
-                                                <div class="cart-item-thumb-fallback" aria-hidden="true">
-                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                                                        <rect x="3" y="3" width="18" height="18" rx="3"/>
-                                                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                                                        <polyline points="21 15 16 10 5 21"/>
-                                                    </svg>
-                                                </div>
-                                            @endif
+                                <!-- Informasi Produk -->
+                                <div class="cart-item-info">
+                                    <div class="cart-item-title">
+                                        <a href="{{ route('products.show', $product->slug) }}" class="text-decoration-none text-reset">
+                                            {{ $product->name }}
                                         </a>
-
-                                        <!-- Informasi Produk -->
-                                        <div class="flex-grow-1 min-w-0" style="min-width: 160px;">
-                                            <div class="fw-bold text-break">
-                                                <a href="{{ route('products.show', $product->slug) }}" class="text-decoration-none text-reset">
-                                                    {{ $product->name }}
-                                                </a>
-                                            </div>
-                                            <div class="small text-muted-coop tabular-nums">
-                                                {{ $product->category->name ?? 'Menu UMKM' }} •
-                                                Rp {{ number_format((float) $product->price, 0, ',', '.') }} / porsi •
-                                                Stok: <strong>{{ $product->stock }}</strong>
-                                            </div>
-                                            @if (! $isOrderable)
-                                                <div class="small text-danger fw-semibold mt-1">
-                                                    Produk sedang tidak tersedia, stok kurang, atau warung sedang tutup.
-                                                </div>
-                                            @endif
+                                    </div>
+                                    <div class="small text-muted-coop tabular-nums mt-1">
+                                        {{ $product->category->name ?? 'Menu UMKM' }} &middot;
+                                        Rp {{ number_format((float) $product->price, 0, ',', '.') }} / porsi &middot;
+                                        Stok: <strong>{{ $product->stock }}</strong>
+                                    </div>
+                                    @if (! $isOrderable)
+                                        <div class="small text-danger fw-semibold mt-1">
+                                            Produk sedang tidak tersedia, stok kurang, atau warung sedang tutup.
                                         </div>
+                                    @endif
+                                </div>
 
-                                        <!-- Kontrol Ubah Jumlah & Hapus -->
-                                        <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-                                            <form action="{{ route('pembeli.cart.update', $cartItem) }}" method="POST" class="d-inline-flex align-items-center gap-1">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input
-                                                    type="number"
-                                                    name="quantity"
-                                                    value="{{ $cartItem->quantity }}"
-                                                    min="1"
-                                                    max="{{ max(1, $product->stock) }}"
-                                                    class="form-control form-control-sm text-center tabular-nums"
-                                                    style="width: 74px;"
-                                                    aria-label="Jumlah {{ $product->name }}"
-                                                >
-                                                <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                    Ubah
-                                                </button>
-                                            </form>
+                                <!-- Kontrol Ubah Jumlah, Hapus, & Subtotal -->
+                                <div class="cart-item-controls">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <form action="{{ route('pembeli.cart.update', $cartItem) }}" method="POST" class="d-inline-flex align-items-center gap-1 m-0">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                value="{{ $cartItem->quantity }}"
+                                                min="1"
+                                                max="{{ max(1, $product->stock) }}"
+                                                class="form-control form-control-sm text-center tabular-nums"
+                                                style="width: 68px;"
+                                                aria-label="Jumlah {{ $product->name }}"
+                                            >
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                Ubah
+                                            </button>
+                                        </form>
 
-                                            <form action="{{ route('pembeli.cart.destroy', $cartItem) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus {{ $product->name }} dari keranjang">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        </div>
+                                        <form action="{{ route('pembeli.cart.destroy', $cartItem) }}" method="POST" class="d-inline m-0">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus {{ $product->name }} dari keranjang">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
 
-                                        <div class="text-end ms-md-2" style="min-width: 105px;">
-                                            <div class="small text-muted-coop">Subtotal</div>
-                                            <div class="fw-bold text-success tabular-nums">
-                                                Rp {{ number_format($itemSubtotal, 0, ',', '.') }}
-                                            </div>
+                                    <div class="cart-item-subtotal">
+                                        <div class="small text-muted-coop">Subtotal</div>
+                                        <div class="fw-bold text-success tabular-nums">
+                                            Rp {{ number_format($itemSubtotal, 0, ',', '.') }}
                                         </div>
                                     </div>
                                 </div>
-                            @endforeach
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Panel Ringkasan Checkout Expandable (Bisa Dibuka-Tutup Turun-Naik) -->
+                <form id="{{ $formId }}" action="{{ route('pembeli.cart.checkout') }}" method="POST" class="cart-checkout-drawer m-0">
+                    @csrf
+                    <input type="hidden" name="booth_id" value="{{ $booth->id }}">
+
+                    <!-- Bar Ringkas yang Selalu Terlihat + Tombol Expand Turun/Naik -->
+                    <div class="cart-checkout-bar">
+                        <button
+                            type="button"
+                            class="cart-expand-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#{{ $collapseId }}"
+                            aria-expanded="false"
+                            aria-controls="{{ $collapseId }}"
+                            data-checkout-expand-btn="{{ $booth->id }}"
+                        >
+                            <span class="cart-expand-chevron" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="fw-bold small">Ringkasan Checkout Warung</span>
+                                    <span class="cart-method-chip" data-selected-method-label="{{ $booth->id }}">
+                                        QRIS / Transfer &middot; Ambil di Tempat
+                                    </span>
+                                </div>
+                                <div class="small text-muted-coop" data-expand-hint="{{ $booth->id }}" style="font-size: 0.74rem;">
+                                    Klik untuk pilih metode pembayaran & tambah catatan
+                                </div>
+                            </div>
+                        </button>
+
+                        <div class="d-flex flex-wrap align-items-center gap-3 ms-auto">
+                            <div class="text-end tabular-nums">
+                                <div class="small text-muted-coop" style="font-size: 0.74rem;">
+                                    Estimasi Total (<span data-selected-qty="{{ $booth->id }}">0</span> porsi)
+                                </div>
+                                <div class="h5 fw-bold text-success mb-0" data-selected-total="{{ $booth->id }}">
+                                    Rp 0
+                                </div>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn btn-coop-amber px-4 justify-content-center"
+                                data-checkout-submit="{{ $booth->id }}"
+                                {{ ! $booth->is_open ? 'disabled' : '' }}
+                            >
+                                Lanjut ke Pembayaran
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Panel Ringkasan & Lanjut ke Pembayaran untuk Warung Ini -->
-                    <div class="col-lg-4">
-                        <form id="{{ $formId }}" action="{{ route('pembeli.cart.checkout') }}" method="POST" class="p-3 rounded border bg-body-tertiary">
-                            @csrf
-                            <input type="hidden" name="booth_id" value="{{ $booth->id }}">
-
-                            <h3 class="h6 fw-bold mb-3">Ringkasan Checkout Warung</h3>
-
+                    <!-- Isi Ringkasan Checkout yang Mengembang Turun / Naik -->
+                    <div class="collapse" id="{{ $collapseId }}" data-checkout-collapse="{{ $booth->id }}">
+                        <div class="cart-checkout-body">
                             <div class="mb-3">
-                                <label class="form-label fw-semibold small d-block mb-2">
-                                    Pilih Metode Pembayaran & Pengambilan
-                                </label>
                                 @include('partials.payment-method-selector', [
                                     'idPrefix' => 'cartPay_' . $booth->id,
                                     'name' => 'payment_method',
+                                    'deliveryName' => 'delivery_method',
                                     'booth' => $booth,
                                     'selected' => \App\Models\Order::PAYMENT_TRANSFER,
-                                    'layout' => 'stack',
+                                    'selectedDelivery' => \App\Models\Order::DELIVERY_PICKUP,
+                                    'layout' => 'grid',
                                     'inputClass' => 'cart-payment-radio',
+                                    'deliveryInputClass' => 'cart-delivery-radio',
                                 ])
                             </div>
 
-                            <div class="mb-3">
-                                <label for="notes_{{ $booth->id }}" class="form-label fw-semibold small">
-                                    Catatan / Lokasi Antar (Opsional)
-                                </label>
-                                <textarea
-                                    id="notes_{{ $booth->id }}"
-                                    name="notes"
-                                    rows="2"
-                                    class="form-control form-control-sm"
-                                    placeholder="Contoh: Sambal dipisah, atau tulis gedung/ruang untuk Delivery..."
-                                ></textarea>
-                            </div>
+                            <div class="row g-3 align-items-stretch">
+                                <div class="col-lg-7">
+                                    <label for="notes_{{ $booth->id }}" class="form-label fw-semibold small mb-1">
+                                        Catatan / Lokasi Antar (Opsional)
+                                    </label>
+                                    <textarea
+                                        id="notes_{{ $booth->id }}"
+                                        name="notes"
+                                        rows="3"
+                                        class="form-control form-control-sm"
+                                        placeholder="Contoh: Sambal dipisah, atau tulis gedung/ruang untuk Delivery..."
+                                    ></textarea>
+                                </div>
 
-                            <div class="border-top pt-3 mb-3 small tabular-nums">
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span class="text-muted-coop">Item Dipilih (<span data-selected-qty="{{ $booth->id }}">0</span> porsi)</span>
-                                    <strong data-selected-subtotal="{{ $booth->id }}">Rp 0</strong>
-                                </div>
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="text-muted-coop">Biaya Delivery</span>
-                                    <strong data-selected-delivery="{{ $booth->id }}">Rp 0</strong>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center border-top pt-2">
-                                    <span class="fw-bold">Estimasi Total</span>
-                                    <span class="h5 fw-bold text-success mb-0" data-selected-total="{{ $booth->id }}">Rp 0</span>
+                                <div class="col-lg-5">
+                                    <div class="cart-summary-breakdown h-100 d-flex flex-column justify-content-between small tabular-nums">
+                                        <div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted-coop">Item Dipilih (<span data-selected-qty="{{ $booth->id }}">0</span> porsi)</span>
+                                                <strong data-selected-subtotal="{{ $booth->id }}">Rp 0</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span class="text-muted-coop">Biaya Delivery</span>
+                                                <strong data-selected-delivery="{{ $booth->id }}">Rp 0</strong>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-1">
+                                            <span class="fw-bold">Estimasi Total</span>
+                                            <span class="h5 fw-bold text-success mb-0" data-selected-total="{{ $booth->id }}">Rp 0</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="d-grid">
-                                <button
-                                    type="submit"
-                                    class="btn btn-coop-amber justify-content-center"
-                                    data-checkout-submit="{{ $booth->id }}"
-                                    {{ ! $booth->is_open ? 'disabled' : '' }}
-                                >
-                                    Lanjut ke Pembayaran
-                                </button>
-                            </div>
-                        </form>
+                        </div>
                     </div>
-                </div>
+                </form>
             </section>
         @endforeach
     </div>
@@ -378,13 +583,20 @@
             return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
         }
 
+        function formatMethodLabel(methodValue, deliveryValue) {
+            var payText = methodValue === 'Tunai di Booth' ? 'Bayar Tunai' : 'QRIS / Transfer';
+            var delText = deliveryValue === 'delivery' ? 'Delivery' : 'Ambil di Tempat';
+            return payText + ' \u00B7 ' + delText;
+        }
+
         function recalcBooth(boothId) {
             var card = document.querySelector('[data-cart-booth-card="' + boothId + '"]');
             if (!card) return;
 
             var deliveryRate = parseFloat(card.getAttribute('data-booth-delivery-fee') || '0');
             var checkboxes = Array.prototype.slice.call(card.querySelectorAll('.cart-item-checkbox'));
-            var checkedRadio = card.querySelector('.cart-payment-radio:checked');
+            var checkedPayRadio = card.querySelector('.cart-payment-radio:checked');
+            var checkedDelRadio = card.querySelector('.cart-delivery-radio:checked');
             var submitBtn = card.querySelector('[data-checkout-submit="' + boothId + '"]');
             var selectAll = card.querySelector('.cart-select-all');
 
@@ -404,19 +616,27 @@
                 }
             });
 
-            var isDelivery = checkedRadio && checkedRadio.value === 'Delivery / Diantarkan';
+            var methodVal = checkedPayRadio ? checkedPayRadio.value : 'Transfer Manual';
+            var deliveryVal = checkedDelRadio ? checkedDelRadio.value : 'pickup';
+            var isDelivery = deliveryVal === 'delivery';
             var deliveryFee = checkedCount > 0 && isDelivery ? deliveryRate : 0;
             var grandTotal = selectedSubtotal + deliveryFee;
 
-            var qtyEl = card.querySelector('[data-selected-qty="' + boothId + '"]');
-            var subEl = card.querySelector('[data-selected-subtotal="' + boothId + '"]');
-            var delEl = card.querySelector('[data-selected-delivery="' + boothId + '"]');
-            var totEl = card.querySelector('[data-selected-total="' + boothId + '"]');
-
-            if (qtyEl) qtyEl.textContent = String(selectedQty);
-            if (subEl) subEl.textContent = formatRupiah(selectedSubtotal);
-            if (delEl) delEl.textContent = formatRupiah(deliveryFee);
-            if (totEl) totEl.textContent = formatRupiah(grandTotal);
+            card.querySelectorAll('[data-selected-qty="' + boothId + '"]').forEach(function (el) {
+                el.textContent = String(selectedQty);
+            });
+            card.querySelectorAll('[data-selected-subtotal="' + boothId + '"]').forEach(function (el) {
+                el.textContent = formatRupiah(selectedSubtotal);
+            });
+            card.querySelectorAll('[data-selected-delivery="' + boothId + '"]').forEach(function (el) {
+                el.textContent = formatRupiah(deliveryFee);
+            });
+            card.querySelectorAll('[data-selected-total="' + boothId + '"]').forEach(function (el) {
+                el.textContent = formatRupiah(grandTotal);
+            });
+            card.querySelectorAll('[data-selected-method-label="' + boothId + '"]').forEach(function (el) {
+                el.textContent = formatMethodLabel(methodVal, deliveryVal);
+            });
 
             if (selectAll) {
                 selectAll.checked = enabledCount > 0 && checkedCount === enabledCount;
@@ -451,11 +671,23 @@
                 });
             });
 
-            card.querySelectorAll('.cart-payment-radio').forEach(function (radio) {
+            card.querySelectorAll('.cart-payment-radio, .cart-delivery-radio').forEach(function (radio) {
                 radio.addEventListener('change', function () {
                     recalcBooth(boothId);
                 });
             });
+
+            // Perbarui teks petunjuk tombol expand saat ringkasan dibuka / ditutup
+            var collapseEl = card.querySelector('[data-checkout-collapse="' + boothId + '"]');
+            var hintEl = card.querySelector('[data-expand-hint="' + boothId + '"]');
+            if (collapseEl && hintEl) {
+                collapseEl.addEventListener('show.bs.collapse', function () {
+                    hintEl.textContent = 'Klik untuk menyembunyikan detail pembayaran & catatan';
+                });
+                collapseEl.addEventListener('hide.bs.collapse', function () {
+                    hintEl.textContent = 'Klik untuk pilih metode pembayaran & tambah catatan';
+                });
+            }
         });
     })();
 </script>

@@ -315,13 +315,6 @@
     </div>
 </div>
 
-<!-- Panel Notifikasi Pesanan Interaktif Pembeli -->
-@include('partials.order-notifications-panel', [
-    'context' => \App\Models\OrderNotification::CONTEXT_PEMBELI,
-    'notifications' => $notifications ?? collect(),
-    'unreadNotificationsCount' => $unreadNotificationsCount ?? 0,
-])
-
 <!-- Bagian Pesanan Saya dalam Bentuk Kartu per Pesanan -->
 <section aria-labelledby="heading-recent-orders">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -388,7 +381,7 @@
                     $leadProduct = $leadDetail?->product;
                     $leadPhotoUrl = $leadProduct?->photoUrl();
                     $extraItemsCount = max(0, $order->details->count() - 1);
-                    $isDelivery = (float) ($order->delivery_fee ?? 0) > 0;
+                    $isDelivery = $order->isDelivery();
                     $ratedProductIds = $order->ratings->pluck('product_id')->all();
                     $hasUnratedProduct = $order->status === 'siap'
                         && $order->details->contains(fn ($d) => ! in_array($d->product_id, $ratedProductIds, true));

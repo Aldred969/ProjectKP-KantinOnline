@@ -94,7 +94,9 @@ class HomeSearchAndCategoriesTest extends TestCase
             ->assertSee('data-category-shelf="makanan-ringan"', false)
             ->assertSee('data-category-shelf="minuman"', false)
             ->assertSee('id="quickViewProductModal"', false)
-            ->assertSee('Pratinjau')
+            ->assertSee('kantin-media-preview-trigger', false)
+            ->assertDontSee('quick-view-btn', false)
+            ->assertSee('Lihat Pratinjau')
             ->assertSee('Nasi Ayam Geprek Komplit')
             ->assertSee('Risoles Mayo Kantin')
             ->assertSee('Es Kopi Susu Gula Aren');

@@ -279,13 +279,23 @@ class ComprehensiveUpgradesTest extends TestCase
         $this->assertStringContainsString('5/5 Bintang', (string) $penjualAfterRating->json('notifications.0.title'));
         $this->assertStringContainsString('Rendangnya mantap', (string) $penjualAfterRating->json('notifications.0.message'));
 
-        // Dashboard Penjual menampilkan filter Pesanan Masuk & Rating (bukan Diproses/Siap)
+        // Header lonceng notifikasi Penjual aktif dengan dot merah (1 belum dibaca) & filter Pesanan Masuk + Rating
         $this->actingAs($penjual)
             ->get(route('penjual.dashboard'))
             ->assertOk()
+            ->assertSee('data-bell-trigger', false)
+            ->assertSee('class="notif-bell-dot "', false)
             ->assertSee('Notifikasi Pesanan Masuk &amp; Rating Pembeli', false)
             ->assertSee('data-notif-filter="rating"', false)
             ->assertDontSee('data-notif-filter="diproses"', false);
+
+        // Header lonceng notifikasi Pembeli aktif di halaman publik (Beranda) maupun dashboard dengan dot merah
+        $this->actingAs($pembeli)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-bell-trigger', false)
+            ->assertSee('class="notif-bell-dot "', false)
+            ->assertSee('Notifikasi Proses Pesanan Saya');
 
         // Penjual tidak boleh menandai notifikasi milik Pembeli (403)
         $pembeliNotif = OrderNotification::where('user_id', $pembeli->id)->latest()->firstOrFail();
@@ -293,11 +303,16 @@ class ComprehensiveUpgradesTest extends TestCase
             ->postJson(route('notifications.read', $pembeliNotif))
             ->assertForbidden();
 
-        // Pembeli menandai semua notifikasi sebagai sudah dibaca
+        // Pembeli menandai semua notifikasi sebagai sudah dibaca => dot merah lonceng otomatis tersembunyi
         $this->actingAs($pembeli)
             ->postJson(route('notifications.read-all'), ['context' => 'pembeli'])
             ->assertOk()
             ->assertJson(['unread_count' => 0]);
+
+        $this->actingAs($pembeli)
+            ->get(route('pembeli.dashboard'))
+            ->assertOk()
+            ->assertSee('class="notif-bell-dot d-none"', false);
     }
 
     public function test_admin_sales_recapitulation_filters_and_print_report_work(): void
@@ -490,14 +505,17 @@ class ComprehensiveUpgradesTest extends TestCase
 
         $cartItem = CartItem::where('user_id', $pembeli->id)->where('product_id', $product->id)->firstOrFail();
 
-        // 2. Halaman keranjang merender kartu metode pembayaran interaktif dengan status Nonaktif untuk Tunai
+        // 2. Halaman keranjang merender kartu metode pembayaran 2 tahap dengan status Nonaktif untuk Bayar Tunai
         $this->actingAs($pembeli)
             ->get(route('pembeli.cart.index'))
             ->assertOk()
             ->assertSee('coop-payment-card', false)
-            ->assertSee('Bayar di Tempat (Tunai)')
+            ->assertSee('QRIS / Transfer')
+            ->assertSee('Bayar Tunai')
+            ->assertSee('Ambil di Tempat')
+            ->assertSee('Delivery / Diantarkan')
             ->assertSee('Nonaktif')
-            ->assertSee('Pilihan bayar di tempat sedang dinonaktifkan oleh penjual warung ini.');
+            ->assertSee('Pilihan bayar tunai sedang dinonaktifkan oleh penjual warung ini.');
 
         // 3. Server menolak checkout dari keranjang, preview langsung, dan simpan pesanan jika memaksa Tunai saat nonaktif
         $this->actingAs($pembeli)
@@ -505,6 +523,7 @@ class ComprehensiveUpgradesTest extends TestCase
                 'booth_id' => $booth->id,
                 'cart_item_ids' => [$cartItem->id],
                 'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_PICKUP,
             ])
             ->assertRedirect()
             ->assertSessionHas('error');
@@ -514,6 +533,7 @@ class ComprehensiveUpgradesTest extends TestCase
                 'booth_id' => $booth->id,
                 'items' => [$product->id => 2],
                 'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_DIANTARKAN,
             ])
             ->assertRedirect()
             ->assertSessionHas('error');
@@ -523,13 +543,14 @@ class ComprehensiveUpgradesTest extends TestCase
                 'booth_id' => $booth->id,
                 'items' => [$product->id => 2],
                 'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_PICKUP,
             ])
             ->assertRedirect(route('pembeli.cart.index'))
             ->assertSessionHasErrors('payment_method');
 
         $this->assertDatabaseCount('orders', 0);
 
-        // 4. Penjual mengaktifkan kembali opsi Bayar di Tempat
+        // 4. Penjual mengaktifkan kembali opsi Bayar Tunai
         $this->actingAs($penjual)
             ->put(route('penjual.booth.update'), [
                 'name' => 'Warung Kopi Pak Budi',
@@ -546,12 +567,13 @@ class ComprehensiveUpgradesTest extends TestCase
 
         $this->assertTrue($booth->fresh()->allowsCashOnSite());
 
-        // 5. Pembeli sekarang dapat checkout dan membuat pesanan Tunai TANPA mengunggah bukti transfer
+        // 5. Bayar Tunai + Ambil di Tempat dapat diselesaikan TANPA mengunggah bukti transfer maupun selfie
         $this->actingAs($pembeli)
             ->post(route('pembeli.cart.checkout'), [
                 'booth_id' => $booth->id,
                 'cart_item_ids' => [$cartItem->id],
                 'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_PICKUP,
             ])
             ->assertRedirect(route('pembeli.orders.preview.show'));
 
@@ -559,40 +581,89 @@ class ComprehensiveUpgradesTest extends TestCase
             ->get(route('pembeli.orders.preview.show'))
             ->assertOk()
             ->assertSee('coop-payment-card', false)
-            ->assertSee('Bayar di Tempat (Tunai di Warung)');
+            ->assertSee('Bayar Tunai di Warung')
+            ->assertSee('Tidak Perlu Unggah Bukti');
 
         $this->actingAs($pembeli)
             ->post(route('pembeli.orders.store'), [
                 'booth_id' => $booth->id,
                 'items' => [$product->id => 2],
                 'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_PICKUP,
             ])
             ->assertRedirect();
 
         $cashOrder = Order::where('user_id', $pembeli->id)->firstOrFail();
         $this->assertSame(Order::PAYMENT_TUNAI, $cashOrder->payment_method);
+        $this->assertSame(Order::DELIVERY_PICKUP, $cashOrder->delivery_method);
         $this->assertNull($cashOrder->payment_proof);
         $this->assertEquals(0.0, (float) $cashOrder->delivery_fee);
         $this->assertEquals(12000.0, (float) $cashOrder->total_price);
         $this->assertSame(13, $product->fresh()->stock);
 
-        // Detail pesanan pada sisi Pembeli & Penjual menampilkan keterangan Bayar di Tempat dengan jelas
+        // Detail pesanan pada sisi Pembeli & Penjual menampilkan keterangan Bayar Tunai (Ambil di Tempat)
         $this->actingAs($pembeli)
             ->get(route('pembeli.orders.show', $cashOrder))
             ->assertOk()
-            ->assertSee('Bayar di Tempat (Tunai di Warung)');
+            ->assertSee('Bayar Tunai (Ambil di Tempat)');
 
         $this->actingAs($penjual)
             ->get(route('penjual.orders.show', $cashOrder))
             ->assertOk()
-            ->assertSee('Bayar di Tempat (Tunai di Warung)');
+            ->assertSee('Bayar Tunai (Ambil di Tempat)');
 
-        // 6. Transfer Manual dan Delivery tetap mewajibkan upload bukti pembayaran
+        // 6. Bayar Tunai + Delivery wajib mengunggah Foto Bukti Diri Penerima (Selfie) & mengenakan biaya delivery
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.store'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 1],
+                'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_DIANTARKAN,
+                'notes' => 'Gedung FT Ruang 204',
+            ])
+            ->assertSessionHasErrors('payment_proof');
+
+        $selfieFile = UploadedFile::fake()->image('selfie-penerima.jpg', 400, 400);
+
+        $this->actingAs($pembeli)
+            ->post(route('pembeli.orders.store'), [
+                'booth_id' => $booth->id,
+                'items' => [$product->id => 1],
+                'payment_method' => Order::PAYMENT_TUNAI,
+                'delivery_method' => Order::DELIVERY_DIANTARKAN,
+                'payment_proof' => $selfieFile,
+                'notes' => 'Gedung FT Ruang 204',
+            ])
+            ->assertRedirect();
+
+        $codDeliveryOrder = Order::where('user_id', $pembeli->id)->latest('id')->firstOrFail();
+        $this->assertSame(Order::PAYMENT_TUNAI, $codDeliveryOrder->payment_method);
+        $this->assertSame(Order::DELIVERY_DIANTARKAN, $codDeliveryOrder->delivery_method);
+        $this->assertTrue($codDeliveryOrder->usesIdentityProof());
+        $this->assertStringStartsWith('identity-proofs/', (string) $codDeliveryOrder->payment_proof);
+        $this->assertEquals(2000.0, (float) $codDeliveryOrder->delivery_fee);
+        $this->assertEquals(8000.0, (float) $codDeliveryOrder->total_price);
+
+        // Kedua sisi (Pembeli & Penjual) melihat label Foto Bukti Diri Penerima (Selfie)
+        $this->actingAs($pembeli)
+            ->get(route('pembeli.orders.show', $codDeliveryOrder))
+            ->assertOk()
+            ->assertSee('Foto Bukti Diri Penerima (Selfie)')
+            ->assertSee('Bayar Tunai + Delivery');
+
+        $this->actingAs($penjual)
+            ->get(route('penjual.orders.show', $codDeliveryOrder))
+            ->assertOk()
+            ->assertSee('Foto Bukti Diri Penerima (Selfie)')
+            ->assertSee('Verifikasi Bayar Tunai + Delivery');
+
+        // 7. QRIS / Transfer (baik Ambil di Tempat maupun Delivery) tetap wajib mengunggah bukti pembayaran
         $this->actingAs($pembeli)
             ->post(route('pembeli.orders.store'), [
                 'booth_id' => $booth->id,
                 'items' => [$product->id => 1],
                 'payment_method' => Order::PAYMENT_TRANSFER,
+                'delivery_method' => Order::DELIVERY_PICKUP,
             ])
             ->assertSessionHasErrors('payment_proof');
 
@@ -600,7 +671,8 @@ class ComprehensiveUpgradesTest extends TestCase
             ->post(route('pembeli.orders.store'), [
                 'booth_id' => $booth->id,
                 'items' => [$product->id => 1],
-                'payment_method' => Order::PAYMENT_DELIVERY,
+                'payment_method' => Order::PAYMENT_TRANSFER,
+                'delivery_method' => Order::DELIVERY_DIANTARKAN,
             ])
             ->assertSessionHasErrors('payment_proof');
     }

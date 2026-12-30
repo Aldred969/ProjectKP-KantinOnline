@@ -353,15 +353,93 @@
         background-color: var(--coop-surface);
     }
 
+    .kantin-media-preview-trigger {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        text-align: left;
+        cursor: pointer;
+        appearance: none;
+    }
+
+    .kantin-media-preview-trigger:focus-visible {
+        outline: 3px solid #D97706;
+        outline-offset: -3px;
+    }
+
     .kantin-card-media img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.3s ease;
+        transition: transform 0.35s ease, filter 0.25s ease;
     }
 
-    .kantin-interactive-card:hover .kantin-card-media img {
-        transform: scale(1.05);
+    .kantin-interactive-card:hover .kantin-card-media img,
+    .kantin-media-preview-trigger:focus-visible img {
+        transform: scale(1.06);
+    }
+
+    .kantin-media-preview-overlay {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.38);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.22s ease;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .kantin-media-preview-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background-color: rgba(255, 255, 255, 0.96);
+        color: #0F172A;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.42rem 0.85rem;
+        border-radius: 999px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+        transform: translateY(6px) scale(0.96);
+        transition: transform 0.22s ease;
+    }
+
+    .kantin-media-preview-trigger:hover .kantin-media-preview-overlay,
+    .kantin-media-preview-trigger:focus-visible .kantin-media-preview-overlay {
+        opacity: 1;
+    }
+
+    .kantin-media-preview-trigger:hover .kantin-media-preview-pill,
+    .kantin-media-preview-trigger:focus-visible .kantin-media-preview-pill {
+        transform: translateY(0) scale(1);
+    }
+
+    .kantin-media-preview-hint {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background-color: rgba(15, 23, 42, 0.62);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .kantin-media-preview-trigger:hover .kantin-media-preview-hint,
+    .kantin-media-preview-trigger:focus-visible .kantin-media-preview-hint {
+        opacity: 0;
+        transform: scale(0.9);
     }
 
     .kantin-media-fallback {
@@ -450,6 +528,7 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+        overflow-wrap: anywhere;
     }
 
     .kantin-product-desc {
@@ -660,9 +739,33 @@
     @else
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
             @foreach ($featuredProducts as $index => $featured)
+                @php
+                    $isFeaturedOrderable = $featured->is_available && $featured->stock > 0 && ($featured->booth->is_open ?? false);
+                    $featuredRatingText = (int) $featured->ratings_count > 0
+                        ? '★ ' . number_format((float) $featured->ratings_avg_stars, 1, ',', '.') . ' (' . $featured->ratings_count . ' ulasan)'
+                        : 'Belum memiliki penilaian';
+                @endphp
                 <div class="col">
                     <article class="card card-coop kantin-interactive-card h-100 overflow-hidden">
-                        <a href="{{ route('products.show', $featured->slug) }}" class="kantin-card-media d-block text-decoration-none">
+                        <button
+                            type="button"
+                            class="kantin-card-media kantin-media-preview-trigger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#quickViewProductModal"
+                            data-product-id="{{ $featured->id }}"
+                            data-orderable="{{ $isFeaturedOrderable ? '1' : '0' }}"
+                            data-name="{{ $featured->name }}"
+                            data-category="{{ $featured->category->name ?? 'Menu UMKM' }}"
+                            data-booth="{{ $featured->booth->name ?? 'Warung UMKM' }}"
+                            data-booth-location="{{ $featured->booth->location ?: 'Area Koperasi UNSADA' }}"
+                            data-price="Rp {{ number_format((float) $featured->price, 0, ',', '.') }}"
+                            data-stock="{{ $isFeaturedOrderable ? 'Tersedia (' . $featured->stock . ' porsi)' : 'Stok Habis / Warung Tutup' }}"
+                            data-rating="{{ $featuredRatingText }}"
+                            data-description="{{ $featured->description }}"
+                            data-photo="{{ $featured->photoUrl() ?? '' }}"
+                            data-url="{{ route('products.show', $featured->slug) }}"
+                            aria-label="Pratinjau cepat {{ $featured->name }}"
+                        >
                             @if ($featured->photoUrl())
                                 <img
                                     src="{{ $featured->photoUrl() }}"
@@ -679,15 +782,32 @@
                                 </div>
                             @endif
 
-                            <span class="kantin-rank-pill tabular-nums">
+                            <span class="kantin-rank-pill tabular-nums" style="z-index: 3;">
                                 #{{ $index + 1 }} Unggulan
                             </span>
 
-                            <div class="kantin-card-media-ribbon">
+                            <span class="kantin-media-preview-hint" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </span>
+
+                            <div class="kantin-media-preview-overlay" aria-hidden="true">
+                                <span class="kantin-media-preview-pill">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <span>Lihat Pratinjau</span>
+                                </span>
+                            </div>
+
+                            <div class="kantin-card-media-ribbon" style="z-index: 3;">
                                 <span class="text-truncate">{{ $featured->booth->name }}</span>
                                 <span class="tabular-nums flex-shrink-0">Stok {{ $featured->stock }}</span>
                             </div>
-                        </a>
+                        </button>
 
                         <div class="card-body d-flex flex-column p-3">
                             <div class="small text-muted-coop mb-1 text-truncate">
@@ -874,7 +994,25 @@
                                 data-rating="{{ $ratingAvg }}"
                             >
                                 <article class="card card-coop kantin-interactive-card h-100 overflow-hidden">
-                                    <a href="{{ route('products.show', $product->slug) }}" class="kantin-card-media d-block text-decoration-none">
+                                    <button
+                                        type="button"
+                                        class="kantin-card-media kantin-media-preview-trigger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#quickViewProductModal"
+                                        data-product-id="{{ $product->id }}"
+                                        data-orderable="{{ $isProductOrderable ? '1' : '0' }}"
+                                        data-name="{{ $product->name }}"
+                                        data-category="{{ $shelfCat->name }}"
+                                        data-booth="{{ $product->booth->name ?? 'Warung UMKM' }}"
+                                        data-booth-location="{{ $product->booth->location ?: 'Area Koperasi UNSADA' }}"
+                                        data-price="Rp {{ number_format((float) $product->price, 0, ',', '.') }}"
+                                        data-stock="{{ $isProductOrderable ? 'Tersedia (' . $product->stock . ' porsi)' : 'Stok Habis / Warung Tutup' }}"
+                                        data-rating="{{ $ratingText }}"
+                                        data-description="{{ $product->description }}"
+                                        data-photo="{{ $product->photoUrl() ?? '' }}"
+                                        data-url="{{ route('products.show', $product->slug) }}"
+                                        aria-label="Pratinjau cepat {{ $product->name }}"
+                                    >
                                         @if ($product->photoUrl())
                                             <img
                                                 src="{{ $product->photoUrl() }}"
@@ -891,7 +1029,24 @@
                                             </div>
                                         @endif
 
-                                        <div class="kantin-card-media-ribbon">
+                                        <span class="kantin-media-preview-hint" aria-hidden="true">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                        </span>
+
+                                        <div class="kantin-media-preview-overlay" aria-hidden="true">
+                                            <span class="kantin-media-preview-pill">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                    <circle cx="12" cy="12" r="3"/>
+                                                </svg>
+                                                <span>Lihat Pratinjau</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="kantin-card-media-ribbon" style="z-index: 3;">
                                             <span class="text-truncate">{{ $product->booth->name ?? 'Warung UMKM' }}</span>
                                             @if ($isProductOrderable)
                                                 <span class="d-inline-flex align-items-center gap-1 flex-shrink-0 tabular-nums">
@@ -905,7 +1060,7 @@
                                                 </span>
                                             @endif
                                         </div>
-                                    </a>
+                                    </button>
 
                                     <div class="card-body d-flex flex-column p-3">
                                         <h4 class="kantin-product-title mb-1">
@@ -945,28 +1100,6 @@
                                         </div>
 
                                         <div class="d-flex gap-2">
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-secondary px-2 gap-1 quick-view-btn"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#quickViewProductModal"
-                                                data-name="{{ $product->name }}"
-                                                data-category="{{ $shelfCat->name }}"
-                                                data-booth="{{ $product->booth->name ?? 'Warung UMKM' }}"
-                                                data-booth-location="{{ $product->booth->location ?: 'Area Koperasi UNSADA' }}"
-                                                data-price="Rp {{ number_format((float) $product->price, 0, ',', '.') }}"
-                                                data-stock="{{ $isProductOrderable ? 'Tersedia (' . $product->stock . ' porsi)' : 'Stok Habis / Warung Tutup' }}"
-                                                data-rating="{{ $ratingText }}"
-                                                data-description="{{ $product->description }}"
-                                                data-photo="{{ $product->photoUrl() ?? '' }}"
-                                                data-url="{{ route('products.show', $product->slug) }}"
-                                            >
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                                    <circle cx="12" cy="12" r="3"/>
-                                                </svg>
-                                                Pratinjau
-                                            </button>
                                             @if (auth()->check() && auth()->user()->isPembeli() && $isProductOrderable)
                                                 <form action="{{ route('pembeli.cart.add') }}" method="POST" class="d-inline m-0">
                                                     @csrf
@@ -1071,8 +1204,18 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-footer border-top py-3 px-4">
+            <div class="modal-footer border-top py-3 px-4 flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Tutup</button>
+                @if (auth()->check() && auth()->user()->isPembeli())
+                    <form id="qvCartForm" action="{{ route('pembeli.cart.add') }}" method="POST" class="d-inline m-0 d-none">
+                        @csrf
+                        <input type="hidden" name="product_id" id="qvProductId" value="">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-coop-primary px-3">
+                            + Tambah ke Keranjang
+                        </button>
+                    </form>
+                @endif
                 <a id="qvDetailLink" href="#" class="btn btn-coop-amber px-4">
                     Buka Halaman & Pesan Produk
                 </a>
@@ -1245,6 +1388,8 @@
             var qvDetailLink = document.getElementById('qvDetailLink');
             var qvPhoto = document.getElementById('qvPhoto');
             var qvPhotoPlaceholder = document.getElementById('qvPhotoPlaceholder');
+            var qvCartForm = document.getElementById('qvCartForm');
+            var qvProductId = document.getElementById('qvProductId');
 
             quickViewModal.addEventListener('show.bs.modal', function (event) {
                 var trigger = event.relatedTarget;
@@ -1252,6 +1397,8 @@
                     return;
                 }
 
+                var productId = trigger.getAttribute('data-product-id') || '';
+                var isOrderable = trigger.getAttribute('data-orderable') === '1';
                 var name = trigger.getAttribute('data-name') || 'Produk UMKM';
                 var category = trigger.getAttribute('data-category') || 'Kategori';
                 var booth = trigger.getAttribute('data-booth') || 'Warung UMKM';
@@ -1272,6 +1419,16 @@
                 if (qvRating) qvRating.textContent = rating;
                 if (qvDescription) qvDescription.textContent = description;
                 if (qvDetailLink) qvDetailLink.setAttribute('href', detailUrl);
+
+                if (qvCartForm && qvProductId) {
+                    if (isOrderable && productId !== '') {
+                        qvProductId.value = productId;
+                        qvCartForm.classList.remove('d-none');
+                    } else {
+                        qvProductId.value = '';
+                        qvCartForm.classList.add('d-none');
+                    }
+                }
 
                 if (qvPhoto && qvPhotoPlaceholder) {
                     if (photoUrl !== '') {
